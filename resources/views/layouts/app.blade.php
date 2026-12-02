@@ -32,10 +32,7 @@
                         </a>
                     </li>
 
-                    <!-- Levels (Admin Only) -->
                     @if(auth()->user()->role === 'admin')
-
-
                         <li>
                                <a href="#usersMenu" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
                                    <i class="fa fa-users purple_color"></i>
@@ -46,42 +43,32 @@
                                    <li><a href="{{ route('accountants.index') }}">Accountants</a></li>
                                </ul>
                         </li>
+
+                        {{-- CBC Academic configuration (Admin Portal) --}}
                         <li>
-                            <a href="#levelMenu" data-toggle="collapse" aria-expanded="{{ Request::is('class*') || Request::is('term*') ? 'true' : 'false' }}" class="dropdown-toggle">
+                            <a href="#academicMenu" data-toggle="collapse"
+                               aria-expanded="{{ request()->is('academic*') || request()->is('teachers*') || request()->is('class*') || request()->is('term*') || request()->is('streams*') || request()->is('academic-years*') || request()->is('enrollment*') || request()->is('student*') || request()->is('promotion*') ? 'true' : 'false' }}"
+                               class="dropdown-toggle">
                                 <i class="fa fa-graduation-cap purple_color"></i>
-                                <span>Levels</span>
+                                <span>Academic</span>
                             </a>
-                            <ul class="collapse list-unstyled {{ Request::is('class*') || Request::is('term*') ? 'show' : '' }}" id="levelMenu">
-                                <li><a class="{{ Request::is('class*') ? 'active' : '' }}" href="{{ url('/class') }}">Class Levels</a></li>
-                                <li><a class="{{ Request::is('term*') ? 'active' : '' }}" href="{{ url('/term') }}">Term Levels</a></li>
-                                <li><a class="{{ Request::is('streams*') ? 'active' : '' }}" href="{{ route('streams.index') }}">Streams</a></li>
-                                <li>
-        <a class="{{ Request::is('academic-years*') ? 'active' : '' }}" href="{{ url('/academic-years') }}">
-            Academic Years
-        </a>
-    </li>
+                            <ul class="collapse list-unstyled {{ request()->is('academic*') || request()->is('teachers*') || request()->is('class*') || request()->is('term*') || request()->is('streams*') || request()->is('academic-years*') || request()->is('enrollment*') || request()->is('student*') || request()->is('promotion*') ? 'show' : '' }}" id="academicMenu">
+                                <li><a class="{{ request()->routeIs('academic.setup') || request()->routeIs('academic.calendar.*') || request()->routeIs('academic-years.*') || request()->is('term*') ? 'active' : '' }}" href="{{ route('academic.setup') }}">Academic Setup</a></li>
+                                <li><a class="{{ request()->routeIs('teachers.*') ? 'active' : '' }}" href="{{ route('teachers.index') }}">Teacher Management</a></li>
+                                <li><a class="{{ request()->routeIs('subjects.*') || request()->routeIs('class-subjects.*') || request()->routeIs('teacher-assignments.*') || request()->routeIs('class-teachers.*') ? 'active' : '' }}" href="{{ route('subjects.hub') }}">Subjects & Class Allocation</a></li>
+                                <li><a class="{{ request()->is('academic/cbc-curriculum*') ? 'active' : '' }}" href="{{ route('academic.placeholder', 'cbc-curriculum') }}">CBC Curriculum Setup</a></li>
+                                <li><a class="{{ request()->routeIs('exams.*') || request()->routeIs('assessment-types.*') ? 'active' : '' }}" href="{{ route('exams.index') }}">Examination Configuration</a></li>
+                                <li><a class="{{ request()->is('academic/report-settings*') ? 'active' : '' }}" href="{{ route('academic.placeholder', 'report-settings') }}">Report Card Settings</a></li>
+                                <li><a class="{{ request()->is('academic/attendance-settings*') ? 'active' : '' }}" href="{{ route('academic.placeholder', 'attendance-settings') }}">Attendance Settings</a></li>
+                                <li><a class="{{ request()->is('enrollment*') || request()->is('promotion*') ? 'active' : '' }}" href="{{ route('enrollment.index') }}">Academic Promotion</a></li>
+                                <li><a class="{{ request()->is('academic/national-exams*') ? 'active' : '' }}" href="{{ route('academic.placeholder', 'national-exams') }}">National Examinations</a></li>
+                                <li><a class="{{ request()->is('student*') ? 'active' : '' }}" href="{{ url('/student') }}">Students</a></li>
                             </ul>
-                        </li>
-
-                        <!-- Students (Admin Only) -->
-                        <li>
-                            <a href="{{ url('/student') }}" class="{{ Request::is('student*') ? 'active' : '' }}">
-                                <i class="fa fa-users orange_color"></i>
-                                <span>Students</span>
-                            </a>
-                        </li>
-
-
-
-                        <li>
-                            <a href="{{ url('/enrollment') }}" class="{{ Request::is('enrollment*') ? 'active' : '' }}">
-                                <i class="fa fa-users orange_color"></i>
-                                <span>Student Enrollment</span>
-                            </a>
                         </li>
                     @endif
 
-                    <!-- Fees (Shared) -->
+                    @if(in_array(auth()->user()->role, ['admin', 'accountant'], true))
+                    <!-- Fees (Admin + Accountant) -->
                     <li>
                         <a href="#feeMenu" data-toggle="collapse" aria-expanded="{{ Request::is('classfee*') || Request::is('extrafee*') || Request::is('listextrafeestudents*') || Request::is('invoices*') ? 'true' : 'false' }}" class="dropdown-toggle">
                             <i class="fa fa-credit-card-alt red_color"></i>
@@ -95,7 +82,7 @@
                         </ul>
                     </li>
 
-                    <!-- Expenses (Shared) -->
+                    <!-- Expenses (Admin + Accountant) -->
                     <li>
                         <a href="#expensesMenu" data-toggle="collapse" aria-expanded="{{ Request::is('expense_categories*') || Request::is('expenses*') ? 'true' : 'false' }}" class="dropdown-toggle">
                             <i class="fa fa-shopping-cart purple_color"></i>
@@ -107,7 +94,7 @@
                         </ul>
                     </li>
 
-                    <!-- Income (Shared) -->
+                    <!-- Income (Admin + Accountant) -->
                     <li>
                         <a href="#incomeMenu" data-toggle="collapse" aria-expanded="{{ Request::is('income_categories*') || Request::is('other_incomes*') ? 'true' : 'false' }}" class="dropdown-toggle">
                             <i class="fa fa-line-chart green_color"></i>
@@ -119,13 +106,14 @@
                         </ul>
                     </li>
 
-                    <!-- Cashbook (Shared) -->
+                    <!-- Cashbook (Admin + Accountant) -->
                     <li>
                         <a href="{{ route('cashbook.index') }}" class="{{ Request::is('cashbook*') ? 'active' : '' }}">
                             <i class="fa fa-book blue_color"></i>
                             <span>Cashbook</span>
                         </a>
                     </li>
+                    @endif
 
                     <!-- Payment Channels (Admin Only) -->
                     @if(auth()->user()->role === 'admin')
@@ -137,13 +125,15 @@
                         </li>
                     @endif
 
-                    <!-- SMS Logs (Standalone Shared) -->
+                    @if(in_array(auth()->user()->role, ['admin', 'accountant'], true))
+                    <!-- SMS Logs -->
                     <li>
                         <a href="{{ route('sms.logs') }}" class="{{ Request::is('sms/logs*') ? 'active' : '' }}">
                             <i class="fa fa-envelope-o orange_color"></i>
                             <span>SMS Logs</span>
                         </a>
                     </li>
+                    @endif
 
                     <li>
                         <form id="logout-form" action="{{ route('logout.and.login') }}" method="POST" style="display: inline;">

@@ -49,12 +49,18 @@ class FortifyServiceProvider extends ServiceProvider
                     return redirect()->route('twofactor.challenge');
                 }
 
-                // Default behaviour
+                // Teachers land in the Teachers Portal
+                if ($user && $user->isTeacher()) {
+                    return redirect()->intended(route('teacher.dashboard'));
+                }
+
+                // Default behaviour (admin / accountant)
                 return redirect()->intended(config('fortify.home', '/dashboard'));
             }
         };
     });
 }
+
 
     /**
      * Bootstrap any application services.

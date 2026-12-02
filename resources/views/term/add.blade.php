@@ -1,16 +1,21 @@
 @extends('layouts.app')
 @section('main')
 
+@php
+    $startDate = isset($term) && $term->start_date ? \Carbon\Carbon::parse($term->start_date)->format('Y-m-d') : '';
+    $endDate   = isset($term) && $term->end_date ? \Carbon\Carbon::parse($term->end_date)->format('Y-m-d') : '';
+@endphp
+
 <div class="main-wrapper">
     {{-- Page Header --}}
-    <div class="page_title">
-        <div class="row align-items-center mb-4">
+    <div class="page-header mb-4">
+        <div class="row align-items-center">
             <div class="col-md-6">
-                <h4 class="mb-0">Add New Term</h4>
-                <p class="text-muted mb-0 mt-1">Create a new academic term in the system</p>
+                <h4 class="mb-1">Add New Term</h4>
+                <p class="text-muted mb-0">Create a new academic term in the system</p>
             </div>
             <div class="col-md-6 text-md-end mt-3 mt-md-0">
-                <a href="{{ route('termlist') }}" class="btn btn-secondary px-4 py-2">
+                <a href="{{ route('termlist') }}" class="btn btn-light">
                     <i class="fa fa-arrow-left me-2"></i>Back to List
                 </a>
             </div>
@@ -19,273 +24,227 @@
 
     {{-- Alert Messages --}}
     @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" style="border-left: 4px solid #28a745; border-radius: 8px;">
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
             <i class="fa fa-check-circle me-2"></i>
-            <strong>Success!</strong> {{ session('success') }}
+            {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
     @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert" style="border-left: 4px solid #dc3545; border-radius: 8px;">
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
             <i class="fa fa-exclamation-circle me-2"></i>
-            <strong>Error!</strong> {{ session('error') }}
+            {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
-    {{-- Form Card --}}
-    <div class="row">
-        <div class="col-12">
-            <div class="white_shd full margin_bottom_30" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0;">
-                <div class="full graph_head" style="background: linear-gradient(135deg, #fabb3d 0%, #f9a825 100%); padding: 25px 30px; border-radius: 12px 12px 0 0;">
-                    <div class="heading1 margin_0">
-                        <h2 style="font-size: 20px; color: #fff; font-weight: 600; margin: 0; display: flex; align-items: center;">
-                            <i class="fa fa-calendar-plus me-3" style="font-size: 24px;"></i>
-                            Term Information
-                        </h2>
-                        <p class="mb-0 mt-2" style="color: rgba(255,255,255,0.9); font-size: 14px;">Fill in the details below to create a new academic term</p>
+    <form action="{{ route('insertterm') }}" method="POST">
+        @csrf
+
+        {{-- Basic Information --}}
+        <div class="card table-card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fa fa-info-circle me-2"></i>Basic Information
+                </h5>
+            </div>
+            <div class="card-body form-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">Term name <span class="text-danger">*</span></label>
+                        <input type="text" id="name" name="name"
+                               class="form-control @error('name') is-invalid @enderror"
+                               value="{{ old('name', $term->name ?? '') }}"
+                               placeholder="e.g., Term 1, First Semester"
+                               required>
+                        @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
-                </div>
 
-                <div class="padding_infor_info" style="padding: 35px 30px;">
-                    <form action="{{ route('insertterm') }}" method="post" enctype="multipart/form-data">
-                        @csrf
+                    <div class="col-md-6">
+                        <label for="term_number" class="form-label">Term number <span class="text-danger">*</span></label>
+                        <input type="number" id="term_number" name="term_number" min="1"
+                               class="form-control @error('term_number') is-invalid @enderror"
+                               value="{{ old('term_number', $term->term_number ?? '') }}"
+                               placeholder="e.g., 1 for Term 1, 2 for Term 2"
+                               required>
+                        @error('term_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
 
-                        {{-- Basic Information Section --}}
-                        <div class="form-section mb-4">
-                            <h5 class="section-title mb-4" style="color: #2c3e50; font-weight: 600; font-size: 16px; display: flex; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #e8eaed;">
-                                <i class="fa fa-info-circle me-2" style="color: #fabb3d;"></i>
-                                Basic Information
-                            </h5>
-
-                            <div class="row">
-    {{-- Term Name --}}
-    <div class="col-md-6 mb-4">
-        <label for="name" class="form-label fw-semibold" style="font-size: 14px; color: #495057; margin-bottom: 10px;">
-            <i class="fa fa-bookmark me-2 text-warning"></i>Term Name <span class="text-danger">*</span>
-        </label>
-        <input type="text"
-               id="name"
-               name="name"
-               value="{{ old('name', $term->name ?? '') }}"
-               class="form-control @error('name') is-invalid @enderror"
-               placeholder="e.g., Term 1, First Semester"
-               style="border-radius: 8px; border: 1px solid #e0e0e0; padding: 12px 16px; font-size: 14px;"
-               required>
-        @error('name')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-    </div>
-   
-    <div class="col-md-6 mb-4">
-        <label for="term_number" class="form-label fw-semibold" style="font-size: 14px; color: #495057; margin-bottom: 10px;">
-            <i class="fa fa-list-ol me-2 text-info"></i>Term Number <span class="text-danger">*</span>
-        </label>
-        <input type="number"
-               id="term_number"
-               name="term_number"
-               value="{{ old('term_number', $term->term_number ?? '') }}"
-               class="form-control @error('term_number') is-invalid @enderror"
-               placeholder="e.g., 1 for Term 1, 2 for Term 2"
-               style="border-radius: 8px; border: 1px solid #e0e0e0; padding: 12px 16px; font-size: 14px;"
-               required>
-        @error('term_number')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-    </div>
-
-    {{-- Academic Year --}}
-    <div class="col-md-12 mb-4">
-        <label for="academic_year_id" class="form-label fw-semibold" style="font-size: 14px; color: #495057; margin-bottom: 10px;">
-            <i class="fa fa-calendar me-2 text-primary"></i>Academic Year <span class="text-danger">*</span>
-        </label>
-        <select id="academic_year_id"
-                name="academic_year_id"
-                class="form-select @error('academic_year_id') is-invalid @enderror"
-                style="border-radius: 8px; border: 1px solid #e0e0e0; padding: 12px 16px; font-size: 14px;"
-                required>
-            <option value="">-- Select Academic Year --</option>
-            @foreach($academicYears as $year)
-                <option value="{{ $year->id }}"
-                    {{ old('academic_year_id', $term->academic_year_id ?? '') == $year->id ? 'selected' : '' }}>
-                    {{ $year->name }}
-                </option>
-            @endforeach
-        </select>
-        @error('academic_year_id')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-    </div>
-
-    
-</div>
-
-
-
-{{-- Schedule Section --}}
-<div class="form-section mb-4">
-    <h5 class="section-title mb-4" style="color: #2c3e50; font-weight: 600; font-size: 16px; display: flex; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #e8eaed;">
-        <i class="fa fa-clock me-2" style="color: #fabb3d;"></i>
-        Term Schedule
-    </h5>
-
-    <div class="row">
-        {{-- Start Date --}}
-        <div class="col-md-6 mb-4">
-            <label for="start_date" class="form-label fw-semibold" style="font-size: 14px; color: #495057; margin-bottom: 10px;">
-                <i class="fa fa-play-circle me-2 text-success"></i>Start Date <span class="text-danger">*</span>
-            </label>
-            <input type="date"
-                   id="start_date"
-                   name="start_date"
-                   value="{{ old('start_date', isset($term) ? $term->start_date : '') }}"
-                   class="form-control @error('start_date') is-invalid @enderror"
-                   style="border-radius: 8px; border: 1px solid #e0e0e0; padding: 12px 16px; font-size: 14px;"
-                   required>
-            @error('start_date')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
-
-        {{-- End Date --}}
-        <div class="col-md-6 mb-4">
-            <label for="end_date" class="form-label fw-semibold" style="font-size: 14px; color: #495057; margin-bottom: 10px;">
-                <i class="fa fa-stop-circle me-2 text-danger"></i>End Date
-            </label>
-            <input type="date"
-                   id="end_date"
-                   name="end_date"
-                   value="{{ old('end_date', isset($term) ? $term->end_date : '') }}"
-                   class="form-control @error('end_date') is-invalid @enderror"
-                   style="border-radius: 8px; border: 1px solid #e0e0e0; padding: 12px 16px; font-size: 14px;">
-            @error('end_date')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
-    </div>
-</div>
-
-                        {{-- Status Section --}}
-                        <!-- <div class="form-section mb-4">
-                            <h5 class="section-title mb-4" style="color: #2c3e50; font-weight: 600; font-size: 16px; display: flex; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #e8eaed;">
-                                <i class="fa fa-toggle-on me-2" style="color: #fabb3d;"></i>
-                                Term Status
-                            </h5> -->
-
-                            <!-- <div class="row">
-                                {{-- Status --}}
-                                <div class="col-md-6 mb-4">
-                                    <label for="active" class="form-label fw-semibold" style="font-size: 14px; color: #495057; margin-bottom: 10px;">
-                                        <i class="fa fa-power-off me-2 text-info"></i>Status <span class="text-danger">*</span>
-                                    </label>
-                                    <select id="active" 
-                                            name="active" 
-                                            class="form-select @error('active') is-invalid @enderror" 
-                                            style="border-radius: 8px; border: 1px solid #e0e0e0; padding: 12px 16px; font-size: 14px;"
-                                            required>
-                                        <option value="">-- Select Status --</option>
-                                        <option value="1" {{ old('active') == '1' ? 'selected' : '' }}>Active</option>
-                                        <option value="0" {{ old('active') == '0' ? 'selected' : '' }}>Inactive</option>
-                                    </select>
-                                    @error('active')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                    <small class="text-muted mt-2 d-block">
-                                        <i class="fa fa-info-circle me-1"></i>Active terms will be available for student enrollment
-                                    </small>
-                                </div>
-                            </div> -->
-                        </div>
-
-                        {{-- Form Actions --}}
-                        <div class="form-actions mt-5 pt-4" style="border-top: 1px solid #e8eaed;">
-                            <div class="row">
-                                <div class="col-md-12 text-center">
-                                    <button type="submit" class="btn btn-success px-5 py-3 me-3" style="border-radius: 8px; font-weight: 600; font-size: 15px; min-width: 180px; background: linear-gradient(135deg, #fabb3d 0%, #f9a825 100%); border: none;">
-                                        <i class="fa fa-check-circle me-2"></i>Create Term
-                                    </button>
-                                    <a href="{{ route('termlist') }}" class="btn btn-outline-secondary px-5 py-3" style="border-radius: 8px; font-weight: 600; font-size: 15px; min-width: 180px;">
-                                        <i class="fa fa-times-circle me-2"></i>Cancel
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
+                    <div class="col-12">
+                        <label for="academic_year_id" class="form-label">Academic year <span class="text-danger">*</span></label>
+                        <select id="academic_year_id" name="academic_year_id"
+                                class="form-select @error('academic_year_id') is-invalid @enderror"
+                                required>
+                            <option value="">Select academic year</option>
+                            @foreach($academicYears as $year)
+                                <option value="{{ $year->id }}"
+                                    @selected(old('academic_year_id', $term->academic_year_id ?? '') == $year->id)>
+                                    {{ $year->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('academic_year_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+
+        {{-- Term Schedule --}}
+        <div class="card table-card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fa fa-clock-o me-2"></i>Term Schedule
+                </h5>
+            </div>
+            <div class="card-body form-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="start_date" class="form-label">Start date <span class="text-danger">*</span></label>
+                        <input type="date" id="start_date" name="start_date"
+                               class="form-control @error('start_date') is-invalid @enderror"
+                               value="{{ old('start_date', $startDate) }}"
+                               required>
+                        @error('start_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="end_date" class="form-label">End date</label>
+                        <input type="date" id="end_date" name="end_date"
+                               class="form-control @error('end_date') is-invalid @enderror"
+                               value="{{ old('end_date', $endDate) }}">
+                        @error('end_date')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @else
+                            <div class="form-hint">Optional. Must be on or after the start date.</div>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer form-footer">
+                <a href="{{ route('termlist') }}" class="btn btn-light">Cancel</a>
+                <button type="submit" class="btn btn-success">
+                    <i class="fa fa-save me-2"></i>Create Term
+                </button>
+            </div>
+        </div>
+    </form>
 </div>
 
 <style>
-/* Form Control Focus Effects */
+/* Base Variables */
+:root {
+    --primary-color: #36a9e2;
+    --success-color: #79c347;
+    --success-dark: #5fa732;
+    --danger-color: #ef4444;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --border-radius: 8px;
+}
+
+/* Page Header */
+.page-header h4 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0;
+}
+
+.page-header p {
+    font-size: 14px;
+    color: var(--gray-500);
+}
+
+/* Card */
+.table-card {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--border-radius);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.table-card .card-header {
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 16px 20px;
+}
+
+.table-card .card-header h5 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+/* Form body / footer */
+.form-body {
+    padding: 20px;
+}
+
+.form-footer {
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-200);
+    padding: 16px 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* Form controls */
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+}
+
+.form-control,
+.form-select {
+    border: 1px solid var(--gray-300);
+    border-radius: var(--border-radius);
+    padding: 9px 12px;
+    font-size: 14px;
+    color: var(--gray-900);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control::placeholder {
+    color: var(--gray-400);
+}
+
 .form-control:focus,
 .form-select:focus {
-    border-color: #fabb3d;
-    box-shadow: 0 0 0 0.2rem rgba(250, 187, 61, 0.15);
+    border-color: var(--success-color);
+    box-shadow: 0 0 0 3px rgba(121, 195, 71, 0.18);
 }
 
-/* Invalid Feedback Styling */
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--danger-color);
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
 .invalid-feedback {
-    font-size: 13px;
-    margin-top: 6px;
+    font-size: 12px;
 }
 
-.is-invalid {
-    border-color: #dc3545 !important;
+.form-hint {
+    font-size: 12px;
+    color: var(--gray-500);
+    margin-top: 4px;
 }
 
-/* Button Styles */
-.btn-success:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(250, 187, 61, 0.3);
-    transition: all 0.3s ease;
-}
-
-.btn-outline-secondary {
-    border: 2px solid #6c757d;
-    color: #6c757d;
-    transition: all 0.3s ease;
-}
-
-.btn-outline-secondary:hover {
-    background: #6c757d;
-    color: white;
-    transform: translateY(-2px);
-}
-
-.btn-secondary {
-    background: #6c757d;
-    border: none;
-    transition: all 0.3s ease;
-}
-
-.btn-secondary:hover {
-    background: #5a6268;
-    transform: translateY(-2px);
-}
-
-/* Form Section Styling */
-.form-section {
-    background: #fafbfc;
-    padding: 25px;
-    border-radius: 10px;
-    border: 1px solid #f0f0f0;
-}
-
-/* Placeholder Styling */
-.form-control::placeholder {
-    color: #b0b8c3;
-    font-size: 14px;
-}
-
-/* Alert Styling */
-.alert {
-    border-radius: 8px;
-}
-
-/* Date Input Styling */
 input[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
     opacity: 0.6;
@@ -295,51 +254,83 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     opacity: 1;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-    .padding_infor_info {
-        padding: 25px 20px !important;
-    }
-
-    .form-section {
-        padding: 20px 15px;
-    }
-
-    .btn-success,
-    .btn-outline-secondary {
-        min-width: 140px !important;
-        padding: 12px 20px !important;
-        font-size: 14px !important;
-    }
-
-    .section-title {
-        font-size: 15px !important;
-    }
-
-    .full.graph_head {
-        padding: 20px 20px !important;
-    }
-
-    .full.graph_head h2 {
-        font-size: 18px !important;
-    }
-
-    .full.graph_head p {
-        font-size: 13px !important;
-    }
+/* Buttons */
+.btn {
+    border-radius: var(--border-radius);
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
 }
 
-@media (max-width: 576px) {
-    .btn-success,
-    .btn-outline-secondary {
-        width: 100%;
-        margin-bottom: 10px;
+.btn-success {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.btn-success:hover {
+    background-color: var(--success-dark);
+    border-color: var(--success-dark);
+}
+
+.btn-light {
+    background-color: var(--gray-100);
+    border-color: var(--gray-200);
+    color: var(--gray-700);
+}
+
+.btn-light:hover {
+    background-color: var(--gray-200);
+    border-color: var(--gray-300);
+}
+
+/* Alerts */
+.alert {
+    border-radius: var(--border-radius);
+    border: none;
+    padding: 12px 16px;
+}
+
+.alert-success {
+    background-color: #e8f5e0;
+    color: #3d7a1f;
+}
+
+.alert-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .form-body,
+    .form-footer {
+        padding: 16px;
     }
 
-    .btn-success {
-        margin-right: 0 !important;
+    .form-footer {
+        flex-direction: column-reverse;
+    }
+
+    .form-footer .btn {
+        width: 100%;
     }
 }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const start = document.getElementById('start_date');
+    const end = document.getElementById('end_date');
+    if (!start || !end) return;
+
+    function syncMin() {
+        end.min = start.value || '';
+    }
+
+    start.addEventListener('change', syncMin);
+    syncMin();
+});
+</script>
 
 @endsection

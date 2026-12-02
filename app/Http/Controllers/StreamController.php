@@ -33,11 +33,16 @@ class StreamController extends Controller
             'name'     => 'required|string|max:10|unique:streams,name,NULL,id,class_id,' . $request->class_id,
         ]);
 
-        Stream::create($request->only(['class_id', 'name']));
+        Stream::create([
+            'class_id'  => $request->class_id,
+            'name'      => $request->name,
+            'school_id' => auth()->user()->school_id,
+        ]);
 
         return redirect()->route('streams.index')
                          ->with('success', 'Stream created successfully.');
     }
+
 
     /**
      * Update the specified Stream (from Modal)

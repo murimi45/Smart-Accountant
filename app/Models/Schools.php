@@ -26,10 +26,16 @@ class Schools extends Model
         return $this->hasMany(User::class);
     }
 
+    public function teachers()
+    {
+        return $this->hasMany(Teacher::class, 'school_id');
+    }
+
     public function students()
     {
         return $this->hasMany(Student::class);
     }
+
 
     public function feePayments()
     {

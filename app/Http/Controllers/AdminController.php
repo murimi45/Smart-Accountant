@@ -25,6 +25,8 @@ class AdminController extends Controller
             'email'=>'required|email|unique:users,email',
             'password'=>'required|string|min:6|confirmed',
             'role' => 'required|in:admin,Accountant',
+            'is_headteacher' => 'sometimes|boolean',
+            'can_publish_reports' => 'sometimes|boolean',
         ]);
 
         User::create([
@@ -33,7 +35,9 @@ class AdminController extends Controller
             'password'=>Hash::make($request->password),
             
             'role' => $request->role,
-            'school_id'=>auth()->user()->school_id
+            'school_id'=>auth()->user()->school_id,
+            'is_headteacher' => $request->boolean('is_headteacher'),
+            'can_publish_reports' => $request->boolean('can_publish_reports') || $request->boolean('is_headteacher'),
         ]);
 
         return redirect()->route('admins.index')->with('success','User added successfully');
@@ -48,11 +52,15 @@ class AdminController extends Controller
             'email'=>'required|email|unique:users,email,'.$admin->id,
             'password'=>'nullable|string|min:6|confirmed',
             'role' => 'required|in:admin,Accountant',
+            'is_headteacher' => 'sometimes|boolean',
+            'can_publish_reports' => 'sometimes|boolean',
         ]);
 
         $admin->admin_name = $request->admin_name;
         $admin->email = $request->email;
         $admin->role = $request->role;
+        $admin->is_headteacher = $request->boolean('is_headteacher');
+        $admin->can_publish_reports = $request->boolean('can_publish_reports') || $request->boolean('is_headteacher');
         if($request->password) $admin->password = Hash::make($request->password);
         $admin->save();
 

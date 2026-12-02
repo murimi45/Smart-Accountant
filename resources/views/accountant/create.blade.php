@@ -36,7 +36,7 @@
 
     {{-- Accountant Form Card --}}
     <div class="card table-card">
-        <div class="card-body">
+        <div class="card-body form-body">
             <form action="{{ isset($accountant) ? route('accountants.update', $accountant->id) : route('accountants.store') }}" 
                   method="POST">
                 @csrf

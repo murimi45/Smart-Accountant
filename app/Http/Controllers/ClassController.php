@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Classes;
-use App\Models\Term;
-use App\Models\AcademicYear;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -16,14 +14,7 @@ class ClassController extends Controller
      */
     public function listClass()
     {
-        $schoolId = Auth::user()->school_id;
-        $activeTerm = Term::current1($schoolId);
-        $currentAcademicYear = $activeTerm?->academicYear;
-
         $data['getRecord'] = Classes::getRecord();
-        $data['academicYears'] = AcademicYear::after($schoolId, $currentAcademicYear)->get();
-        $data['nextAcademicYear'] = AcademicYear::nextAfter($schoolId, $currentAcademicYear);
-        $data['currentAcademicYear'] = $currentAcademicYear;
 
         return view('class.list', $data);
     }

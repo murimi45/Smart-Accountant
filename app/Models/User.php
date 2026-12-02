@@ -18,15 +18,15 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        // 'name',
-        // 'email',
-        // 'password',
-    'admin_name',
-    'email',
-    'password',
-    'role',
-    'school_id',
-    'phone',
+        'admin_name',
+        'email',
+        'password',
+        'role',
+        'school_id',
+        'phone',
+        'is_headteacher',
+        'can_moderate',
+        'can_publish_reports',
     ];
 
     /**
@@ -50,31 +50,101 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_enabled' => 'boolean',
+            'is_headteacher' => 'boolean',
+            'can_moderate' => 'boolean',
+            'can_publish_reports' => 'boolean',
         ];
     }
-
-
 
     public function school()
     {
         return $this->belongsTo(Schools::class);
     }
 
-     public function isAdmin()
-{
-    return $this->role === 'admin';
-}
-
-public function isAccountant()
-{
-    return $this->role === 'accountant';
-}
-
-
-     public function isSensitiveRole(): bool
+    public function teacher()
     {
-        return in_array($this->role, ['admin','accountant']);
+        return $this->hasOne(Teacher::class);
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isAccountant(): bool
+    {
+        return $this->role === 'accountant';
+    }
+
+    public function isTeacher(): bool
+    {
+        return $this->role === 'teacher';
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'superadmin';
+    }
+
+    /**
+     * Finance/admin staff require 2FA. Teachers use the academic portal without forced 2FA.
+     */
+    public function isSensitiveRole(): bool
+    {
+        return in_array($this->role, ['admin', 'accountant', 'superadmin'], true);
+    }
+
+    public function canModerateResults(): bool
+    {
+        if ($this->isAdmin() || $this->isSuperAdmin()) {
+            return true;
+        }
+
+        if ($this->is_headteacher || $this->can_moderate) {
+            return true;
+        }
+
+        return (bool) $this->teacher?->canModerateResults();
+    }
+
+    public function canPublishReports(): bool
+    {
+        if ($this->isAdmin() || $this->isSuperAdmin()) {
+            return true;
+        }
+
+        if ($this->is_headteacher || $this->can_publish_reports) {
+            return true;
+        }
+
+        return (bool) $this->teacher?->canPublishReports();
+    }
+
+    /**
+     * Authority to publish results and to reopen / unpublish / change the marks window.
+     * Stricter than canPublishReports(): a plain admin is NOT enough. The user must be
+     * flagged as headteacher or "can publish reports" (on the user or the linked teacher).
+     */
+    public function hasExamAuthority(): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        if ($this->is_headteacher || $this->can_publish_reports) {
+            return true;
+        }
+
+        return (bool) $this->teacher?->canPublishReports();
+    }
+
+    public function displayName(): string
+    {
+        return $this->admin_name
+            ?: $this->teacher?->full_name
+            ?: $this->email;
+    }
+
 
     // Set 2FA secret (encrypt for storage)
     public function setTwoFactorSecret(string $secret): void

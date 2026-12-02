@@ -20,6 +20,13 @@ class Term extends Model
         'active',
     ];
 
+    protected $casts = [
+        'active' => 'boolean',
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'term_number' => 'integer',
+    ];
+
     protected static function booted()
     {
         static::addGlobalScope(new SchoolScope);
@@ -39,13 +46,47 @@ class Term extends Model
 
     public function enrollments()
     {
-        return $this->hasMany(Enrollment::class);
+        return $this->hasMany(StudentEnrollment::class);
+    }
+
+    public function calendar()
+    {
+        return $this->hasOne(AcademicCalendar::class);
     }
 
     public function invoices()
     {
         return $this->hasMany(Invoice::class);
     }
+
+    public function activate(): void
+    {
+        static::where('school_id', $this->school_id)
+            ->where('id', '!=', $this->id)
+            ->update(['active' => false]);
+
+        $this->update(['active' => true]);
+
+        if ($this->academicYear && ! $this->academicYear->isClosed()) {
+            $this->academicYear->activate();
+        }
+    }
+
+    public function hasEnrollments(): bool
+    {
+        return $this->enrollments()->exists();
+    }
+
+    public function hasInvoices(): bool
+    {
+        return $this->invoices()->exists();
+    }
+
+    public function belongsToClosedYear(): bool
+    {
+        return (bool) $this->academicYear?->isClosed();
+    }
+
 
     public function classfees()
     {

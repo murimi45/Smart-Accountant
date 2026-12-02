@@ -302,6 +302,20 @@
     padding: 0;
 }
 
+/* Forms reuse the table card. Keep an inset so inputs do not sit on the border.
+   Tables stay flush via the rule above, or via Bootstrap's p-0. */
+.table-card .card-body.form-body,
+.table-card .card-body.filter-body {
+    padding: 20px 24px;
+}
+
+@media (max-width: 768px) {
+    .table-card .card-body.form-body,
+    .table-card .card-body.filter-body {
+        padding: 16px;
+    }
+}
+
 /* Custom Table */
 .custom-table {
     margin: 0;

@@ -20,93 +20,124 @@ use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\SmsLogController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AcademicYearController;
+use App\Http\Controllers\AcademicSetupController;
+use App\Http\Controllers\AcademicCalendarController;
+use App\Http\Controllers\AcademicModulePlaceholderController;
+use App\Http\Controllers\SubjectAllocationHubController;
+use App\Http\Controllers\SubjectController;
+use App\Http\Controllers\ClassSubjectController;
+use App\Http\Controllers\TeacherSubjectAssignmentController;
+use App\Http\Controllers\ClassTeacherController;
+use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\AccountantController;
 use App\Http\Controllers\StreamController;
 use App\Http\Controllers\EnrollmentController;
-use App\Http\Controllers\PaymentController;
- use App\Http\Controllers\PromotionProgressController;
+use App\Http\Controllers\PromotionProgressController;
+use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
+use App\Http\Controllers\Teacher\MyClassesController;
+use App\Http\Controllers\Teacher\ExamsController as TeacherExamsController;
+use App\Http\Controllers\AssessmentTypeController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\ExamConfigurationController;
+use App\Http\Controllers\ExamMarksController;
+use App\Http\Controllers\ExamWorkflowController;
 use Illuminate\Support\Facades\Auth;
 
-// ✅ Public (No login)
-// Route::get('/register', [RegisterController::class, 'showRegistrationForm']);
-// Route::post('/register', [RegisterController::class, 'register'])->name('register');
-// Route::get('/login', [RegisterController::class, 'showLoginForm']);
-// Route::post('/login', [RegisterController::class, 'login'])->name('login');
-
-// ✅ Accessible after login but before 2FA verification (for initial setup)
 Route::get('/g', function () {
     return view('welcome');
 })->name('welcome');
-
 
 Route::middleware(['auth'])->group(function () {
     Route::get('two-factor/setup', [TwoFactorController::class, 'showSetup'])->name('twofactor.setup');
     Route::post('two-factor/confirm', [TwoFactorController::class, 'confirmSetup'])->name('twofactor.confirm');
 });
 
-// ✅ Can only disable 2FA after passing 2FA check
 Route::middleware(['auth', '2fa'])->group(function () {
     Route::post('two-factor/disable', [TwoFactorController::class, 'disable'])->name('twofactor.disable');
 });
 
-// ✅ Accessible only when 2FA is required during login
 Route::get('two-factor-challenge', [TwoFactorController::class, 'showChallenge'])->name('twofactor.challenge');
 Route::post('two-factor-challenge', [TwoFactorController::class, 'verifyChallenge'])->name('twofactor.challenge.verify');
 
-// ✅ All logged-in users who have passed 2FA (or don't need it)
 Route::middleware(['auth', 'school', '2fa'])->group(function () {
-   
 
-    // ✅ SHARED (Admin + Accountant)
-    Route::get('/dashboard', [DashboardController::class, 'showDashboard'])->name('dashboard');
+    Route::post('/logout-and-login', function () {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
 
-    Route::get('/statements/{student}', [StatementController::class, 'single'])->name('statements.single');
-    Route::post('/statements/bulk', [StatementController::class, 'bulk'])->name('statements.bulk');
-    Route::post('/statements/bulk/balance', [StatementController::class, 'bulkBalanceStatements'])
-    ->name('balances.statements.bulk');
+        return redirect('/login');
+    })->name('logout.and.login');
 
-    Route::post('/balances/sms/send', [StatementController::class, 'sendBulkBalanceSms'])->name('balances.sms.send');
+    // ── TEACHERS PORTAL ───────────────────────────────────────────
+    Route::middleware('role:teacher')->prefix('teacher')->name('teacher.')->group(function () {
+        Route::get('/dashboard', [TeacherDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/my-classes', [MyClassesController::class, 'index'])->name('my-classes');
+        Route::get('/exams', [TeacherExamsController::class, 'index'])->name('exams');
+        Route::get('/marks', [\App\Http\Controllers\Teacher\MarksController::class, 'index'])->name('marks.index');
+        Route::get('/marks/{exam}/{class}/{subject}', [\App\Http\Controllers\Teacher\MarksController::class, 'show'])->name('marks.show');
+        Route::post('/marks/{sheet}', [\App\Http\Controllers\Teacher\MarksController::class, 'update'])->name('marks.update');
+        Route::post('/marks/{sheet}/submit', [\App\Http\Controllers\Teacher\MarksController::class, 'submit'])->name('marks.submit');
+        Route::post('/marks/{sheet}/review', [\App\Http\Controllers\Teacher\MarksController::class, 'review'])->name('marks.review');
+        Route::post('/marks/{sheet}/return', [\App\Http\Controllers\Teacher\MarksController::class, 'returnSheet'])->name('marks.return');
+        Route::post('/marks/{sheet}/approve', [\App\Http\Controllers\Teacher\MarksController::class, 'approve'])->name('marks.approve');
+        Route::post('/marks/{sheet}/lock', [\App\Http\Controllers\Teacher\MarksController::class, 'lock'])->name('marks.lock');
+        Route::post('/marks/{sheet}/publish', [\App\Http\Controllers\Teacher\MarksController::class, 'publish'])->name('marks.publish');
+        Route::post('/marks/{sheet}/reopen', [\App\Http\Controllers\Teacher\MarksController::class, 'reopen'])->name('marks.reopen');
+    });
 
-    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
-    Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
-    Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'storePayment'])->name('payments.store');
+    // ── FINANCE + SHARED ADMIN/ACCOUNTANT ─────────────────────────
+    Route::middleware('role:admin,accountant')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'showDashboard'])->name('dashboard');
 
-    Route::get('/sms/logs', [SmsLogController::class, 'index'])->name('sms.logs');
+        Route::get('/statements/{student}', [StatementController::class, 'single'])->name('statements.single');
+        Route::post('/statements/bulk', [StatementController::class, 'bulk'])->name('statements.bulk');
+        Route::post('/statements/bulk/balance', [StatementController::class, 'bulkBalanceStatements'])
+            ->name('balances.statements.bulk');
+        Route::post('/balances/sms/send', [StatementController::class, 'sendBulkBalanceSms'])->name('balances.sms.send');
 
+        Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+        Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'storePayment'])->name('payments.store');
 
-    // ✅ FINANCE (Admin + Accountant)
-  Route::middleware('role:admin,accountant')->group(function () {
-        // protected routes
-        Route::get('expense_categories', [ExpenseCategoryController::class,'index'])->name('expense_categories.index');
-        Route::post('expense_categories', [ExpenseCategoryController::class,'store'])->name('expense_categories.store');
-        Route::put('expense_categories/{id}', [ExpenseCategoryController::class,'update'])->name('expense_categories.update');
-        Route::delete('expense_categories/{id}', [ExpenseCategoryController::class,'destroy'])->name('expense_categories.destroy');
-        
+        Route::get('/sms/logs', [SmsLogController::class, 'index'])->name('sms.logs');
+
+        Route::get('expense_categories', [ExpenseCategoryController::class, 'index'])->name('expense_categories.index');
+        Route::post('expense_categories', [ExpenseCategoryController::class, 'store'])->name('expense_categories.store');
+        Route::put('expense_categories/{id}', [ExpenseCategoryController::class, 'update'])->name('expense_categories.update');
+        Route::delete('expense_categories/{id}', [ExpenseCategoryController::class, 'destroy'])->name('expense_categories.destroy');
+
         Route::resource('academic-years', AcademicYearController::class);
-    
-
+        Route::post('/academic-years/{academicYear}/activate', [AcademicYearController::class, 'activate'])
+            ->name('academic-years.activate');
+        Route::post('/academic-years/{academicYear}/close', [AcademicYearController::class, 'close'])
+            ->name('academic-years.close');
 
         Route::get('/term', [TermController::class, 'listTerm'])->name('termlist');
         Route::get('/addterm', [TermController::class, 'addTerm'])->name('addterm');
         Route::post('/addterm', [TermController::class, 'insertTerm'])->name('insertterm');
         Route::post('/editterm/{id}', [TermController::class, 'editterm'])->name('editterm');
         Route::get('/editterm/{id}', [TermController::class, 'updateterm'])->name('updateterm');
+        Route::post('/terms/{id}/activate', [TermController::class, 'activate'])->name('terms.activate');
         Route::get('/deleteterm/{id}', [TermController::class, 'delete'])->name('deleteterm');
 
+        Route::get('/academic/calendar', [AcademicCalendarController::class, 'index'])->name('academic.calendar.index');
+        Route::get('/academic/calendar/terms/{term}/edit', [AcademicCalendarController::class, 'edit'])->name('academic.calendar.edit');
+        Route::put('/academic/calendar/terms/{term}', [AcademicCalendarController::class, 'update'])->name('academic.calendar.update');
 
-        Route::get('expenses', [ExpenseController::class,'index'])->name('expenses.index');
-        Route::get('expenses/create', [ExpenseController::class,'create'])->name('expenses.create');
-        Route::post('expenses', [ExpenseController::class,'store'])->name('expenses.store');
-        Route::get('expenses/{expense}/edit', [ExpenseController::class,'edit'])->name('expenses.edit');
-        Route::put('expenses/{expense}', [ExpenseController::class,'update'])->name('expenses.update');
-        Route::delete('expenses/{expense}', [ExpenseController::class,'destroy'])->name('expenses.destroy');
-        Route::post('expenses/{id}/restore', [ExpenseController::class,'restore'])->name('expenses.restore');
+        Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::get('expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
+        Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::get('expenses/{expense}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
+        Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+        Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+        Route::post('expenses/{id}/restore', [ExpenseController::class, 'restore'])->name('expenses.restore');
 
-        Route::get('income_categories', [IncomeCategoryController::class,'index'])->name('income_categories.index');
-        Route::post('income_categories', [IncomeCategoryController::class,'store'])->name('income_categories.store');
-        Route::put('income_categories/{id}', [IncomeCategoryController::class,'update'])->name('income_categories.update');
-        Route::delete('income_categories/{id}', [IncomeCategoryController::class,'destroy'])->name('income_categories.destroy');
+        Route::get('income_categories', [IncomeCategoryController::class, 'index'])->name('income_categories.index');
+        Route::post('income_categories', [IncomeCategoryController::class, 'store'])->name('income_categories.store');
+        Route::put('income_categories/{id}', [IncomeCategoryController::class, 'update'])->name('income_categories.update');
+        Route::delete('income_categories/{id}', [IncomeCategoryController::class, 'destroy'])->name('income_categories.destroy');
 
         Route::get('other_incomes', [OtherIncomeController::class, 'index'])->name('other_incomes.index');
         Route::get('other_incomes/create', [OtherIncomeController::class, 'create'])->name('other_incomes.create');
@@ -114,10 +145,9 @@ Route::middleware(['auth', 'school', '2fa'])->group(function () {
         Route::get('other_incomes/{id}/edit', [OtherIncomeController::class, 'edit'])->name('other_incomes.edit');
         Route::put('other_incomes/{id}', [OtherIncomeController::class, 'update'])->name('other_incomes.update');
         Route::delete('other_incomes/{id}', [OtherIncomeController::class, 'destroy'])->name('other_incomes.destroy');
-        
-        
+
         Route::resource('streams', StreamController::class);
-        
+
         Route::get('/class', [ClassController::class, 'listClass'])->name('classlist');
         Route::post('/insertClass', [ClassController::class, 'insert'])->name('insertclass');
         Route::post('/editClass/{id}', [ClassController::class, 'update'])->name('editclass');
@@ -144,7 +174,6 @@ Route::middleware(['auth', 'school', '2fa'])->group(function () {
         Route::post('/assign-extra-fee/edit/{id}', [ExtraFeeController::class, 'updateAssignedExtraFee'])->name('updateassignedextrafee');
         Route::get('/assign-extra-fee/delete/{id}', [ExtraFeeController::class, 'deleteAssignedExtraFee'])->name('deleteassignedextrafee');
 
-        
         Route::get('/cashbook', [CashbookController::class, 'index'])->name('cashbook.index');
 
         Route::get('/payment_channels', [PaymentChannelController::class, 'index'])->name('payment_channels.index');
@@ -152,23 +181,70 @@ Route::middleware(['auth', 'school', '2fa'])->group(function () {
         Route::put('/payment_channels/{id}', [PaymentChannelController::class, 'update'])->name('payment_channels.update');
         Route::get('/payment_channels/{id}/deactivate', [PaymentChannelController::class, 'deactivate'])->name('payment_channels.deactivate');
         Route::get('/payment_channels/{id}/activate', [PaymentChannelController::class, 'activate'])->name('payment_channels.activate');
-
-
-      
-
-Route::post('/logout-and-login', function () {
-    Auth::logout(); // end user session
-    request()->session()->invalidate();
-    request()->session()->regenerateToken();
-
-    return redirect('/login');
-})->name('logout.and.login');
-
     });
 
-
-    // ✅ ADMIN ONLY (Academics + Promotions)
+    // ── ADMIN ONLY (Academics + Promotions + Users) ───────────────
     Route::middleware(['role:admin'])->group(function () {
+
+        Route::get('/academic/setup', [AcademicSetupController::class, 'index'])->name('academic.setup');
+
+        // Stage 2 — Subjects & Class Allocation (CBC)
+        Route::get('/academic/subjects', [SubjectAllocationHubController::class, 'index'])->name('subjects.hub');
+        Route::resource('subjects', SubjectController::class)->except(['show']);
+        Route::get('/class-subjects', [ClassSubjectController::class, 'index'])->name('class-subjects.index');
+        Route::post('/class-subjects', [ClassSubjectController::class, 'store'])->name('class-subjects.store');
+        Route::get('/class-subjects/{classSubject}/edit', [ClassSubjectController::class, 'edit'])->name('class-subjects.edit');
+        Route::put('/class-subjects/{classSubject}', [ClassSubjectController::class, 'update'])->name('class-subjects.update');
+        Route::delete('/class-subjects/{classSubject}', [ClassSubjectController::class, 'destroy'])->name('class-subjects.destroy');
+
+        Route::get('/teacher-assignments', [TeacherSubjectAssignmentController::class, 'index'])->name('teacher-assignments.index');
+        Route::post('/teacher-assignments', [TeacherSubjectAssignmentController::class, 'store'])->name('teacher-assignments.store');
+        Route::get('/teacher-assignments/{teacherAssignment}/edit', [TeacherSubjectAssignmentController::class, 'edit'])->name('teacher-assignments.edit');
+        Route::put('/teacher-assignments/{teacherAssignment}', [TeacherSubjectAssignmentController::class, 'update'])->name('teacher-assignments.update');
+        Route::delete('/teacher-assignments/{teacherAssignment}', [TeacherSubjectAssignmentController::class, 'destroy'])->name('teacher-assignments.destroy');
+
+        Route::get('/class-teachers', [ClassTeacherController::class, 'index'])->name('class-teachers.index');
+        Route::post('/class-teachers', [ClassTeacherController::class, 'store'])->name('class-teachers.store');
+        Route::get('/class-teachers/{classTeacher}/edit', [ClassTeacherController::class, 'edit'])->name('class-teachers.edit');
+        Route::put('/class-teachers/{classTeacher}', [ClassTeacherController::class, 'update'])->name('class-teachers.update');
+        Route::delete('/class-teachers/{classTeacher}', [ClassTeacherController::class, 'destroy'])->name('class-teachers.destroy');
+
+        // Stage 3 — Examination Configuration (assessment types + exam instances)
+        Route::get('/academic/assessment-types', [AssessmentTypeController::class, 'index'])->name('assessment-types.index');
+        Route::post('/academic/assessment-types', [AssessmentTypeController::class, 'store'])->name('assessment-types.store');
+        Route::post('/academic/assessment-types/defaults', [AssessmentTypeController::class, 'seedDefaults'])->name('assessment-types.defaults');
+        Route::get('/academic/assessment-types/{assessmentType}/edit', [AssessmentTypeController::class, 'edit'])->name('assessment-types.edit');
+        Route::put('/academic/assessment-types/{assessmentType}', [AssessmentTypeController::class, 'update'])->name('assessment-types.update');
+        Route::delete('/academic/assessment-types/{assessmentType}', [AssessmentTypeController::class, 'destroy'])->name('assessment-types.destroy');
+
+        Route::get('/academic/examinations', [ExamController::class, 'index'])->name('exams.index');
+        Route::get('/academic/examinations/create', [ExamController::class, 'create'])->name('exams.create');
+        Route::post('/academic/examinations', [ExamController::class, 'store'])->name('exams.store');
+        Route::get('/academic/examinations/{exam}', [ExamController::class, 'show'])->name('exams.show');
+        Route::get('/academic/examinations/{exam}/edit', [ExamController::class, 'edit'])->name('exams.edit');
+        Route::put('/academic/examinations/{exam}', [ExamController::class, 'update'])->name('exams.update');
+        Route::delete('/academic/examinations/{exam}', [ExamController::class, 'destroy'])->name('exams.destroy');
+        Route::put('/academic/examinations/{exam}/configuration', [ExamConfigurationController::class, 'update'])->name('exams.configuration.update');
+        Route::post('/academic/examinations/{exam}/open', [ExamWorkflowController::class, 'open'])->name('exams.open');
+        Route::post('/academic/examinations/{exam}/close', [ExamWorkflowController::class, 'close'])->name('exams.close');
+        Route::post('/academic/examinations/{exam}/publish', [ExamWorkflowController::class, 'publish'])->name('exams.publish');
+        Route::post('/academic/examinations/{exam}/reopen', [ExamWorkflowController::class, 'reopen'])->name('exams.reopen');
+        Route::post('/academic/examinations/{exam}/unpublish', [ExamWorkflowController::class, 'unpublish'])->name('exams.unpublish');
+        Route::post('/academic/examinations/{exam}/window', [ExamWorkflowController::class, 'window'])->name('exams.window');
+        Route::get('/academic/examinations/{exam}/marks', [ExamMarksController::class, 'index'])->name('exams.marks.index');
+        Route::get('/academic/examinations/{exam}/marks/{sheet}', [ExamMarksController::class, 'show'])->name('exams.marks.show');
+        Route::post('/academic/examinations/{exam}/marks/{sheet}/review', [ExamMarksController::class, 'review'])->name('exams.marks.review');
+        Route::post('/academic/examinations/{exam}/marks/{sheet}/return', [ExamMarksController::class, 'returnSheet'])->name('exams.marks.return');
+        Route::post('/academic/examinations/{exam}/marks/{sheet}/approve', [ExamMarksController::class, 'approve'])->name('exams.marks.approve');
+        Route::post('/academic/examinations/{exam}/marks/{sheet}/lock', [ExamMarksController::class, 'lock'])->name('exams.marks.lock');
+        Route::post('/academic/examinations/{exam}/marks/{sheet}/publish', [ExamMarksController::class, 'publish'])->name('exams.marks.publish');
+        Route::post('/academic/examinations/{exam}/marks/{sheet}/reopen', [ExamMarksController::class, 'reopen'])->name('exams.marks.reopen');
+
+        Route::get('/academic/{module}', [AcademicModulePlaceholderController::class, 'show'])
+            ->where('module', 'cbc-curriculum|report-settings|attendance-settings|national-exams')
+            ->name('academic.placeholder');
+
+        Route::resource('teachers', TeacherController::class)->except(['show']);
 
         Route::get('/student', [StudentController::class, 'listStudents'])->name('listStudents');
         Route::get('/addstudent', [StudentController::class, 'addStudents'])->name('addStudents');
@@ -176,65 +252,29 @@ Route::post('/logout-and-login', function () {
         Route::get('/editstudent/{id}', [StudentController::class, 'editStudents'])->name('editStudents');
         Route::post('/editstudent/{id}', [StudentController::class, 'updateStudents'])->name('updateStudent');
         Route::get('/deletestudent/{id}', [StudentController::class, 'deleteStudent'])->name('deleteStudent');
-           
 
-        Route::resource('admins', AdminController::class);       // for admins
+        Route::resource('admins', AdminController::class);
         Route::resource('accountants', AccountantController::class);
 
+        Route::post('/promotion/term', [PromotionController::class, 'promoteToNextTerm'])->name('promotion.term');
+        Route::post('/promotion/class', [PromotionController::class, 'promoteToNextClass'])->name('promotion.class');
 
-       Route::post('/promotion/term',  [PromotionController::class, 'promoteToNextTerm'])->name('promotion.term');
-       Route::post('/promotion/class', [PromotionController::class, 'promoteToNextClass'])->name('promotion.class');
- 
+        Route::get('/promotion/{promotionRun}/progress', [PromotionProgressController::class, 'show'])
+            ->name('promotion.progress');
+        Route::get('/promotion/{promotionRun}/poll', [PromotionProgressController::class, 'poll'])
+            ->name('promotion.poll');
 
-       Route::get('/promotion/{promotionRun}/progress', [PromotionProgressController::class, 'show'])
-             ->name('promotion.progress');
- 
-       Route::get('/promotion/{promotionRun}/poll', [PromotionProgressController::class, 'poll'])
-             ->name('promotion.poll');
-         
-
-        
         Route::post('/promotions/term', [PromotionController::class, 'promoteToNextTerm'])->name('promotions.term');
         Route::post('/promotions/class', [PromotionController::class, 'promoteToNextClass'])->name('promotions.class');
 
-          // ===========================
-    // ENROLLMENT MODULE
-    // ===========================
-    Route::prefix('enrollment')
-        ->name('enrollment.')
-        ->group(function () {
-
-            // Main enrollment listing screen
-            Route::get('/',
-                [EnrollmentController::class, 'index'])
-                ->name('index');
-
-            // Update a single row status from the dropdown
-            Route::post('/{enrollment}/status',
-                [EnrollmentController::class, 'updateStatus'])
-                ->name('update-status');
-
-            // Show correction data (AJAX modal)
-            Route::get('/{enrollment}/correction',
-                [EnrollmentController::class, 'showCorrection'])
-                ->name('show-correction');
-
-            // Execute correction
-            Route::post('/{enrollment}/correction',
-                [EnrollmentController::class, 'executeCorrection'])
-                ->name('execute-correction');
-
-            // Bulk status update
-            Route::post('/bulk-status',
-                [EnrollmentController::class, 'bulkUpdateStatus'])
-                ->name('bulk-status');
-        });
-
-// Route::view('/student-enrollment', 'promotion.enrollment')
-//     ->name('enrollment.index');
-//     Route::view('/student-promotion', 'promotion.promotionprogress')
-//     ->name('enrollment.index');
-
+        Route::prefix('enrollment')
+            ->name('enrollment.')
+            ->group(function () {
+                Route::get('/', [EnrollmentController::class, 'index'])->name('index');
+                Route::post('/{enrollment}/status', [EnrollmentController::class, 'updateStatus'])->name('update-status');
+                Route::get('/{enrollment}/correction', [EnrollmentController::class, 'showCorrection'])->name('show-correction');
+                Route::post('/{enrollment}/correction', [EnrollmentController::class, 'executeCorrection'])->name('execute-correction');
+                Route::post('/bulk-status', [EnrollmentController::class, 'bulkUpdateStatus'])->name('bulk-status');
+            });
     });
-
 });

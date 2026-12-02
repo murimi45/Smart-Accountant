@@ -11,11 +11,8 @@
                 <p class="text-muted mb-0">Manage all class grades in the system</p>
             </div>
             <div class="col-md-6 text-md-end mt-3 mt-md-0">
-                <button type="button" class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#addClassModal">
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addClassModal">
                     <i class="fa fa-plus me-2"></i>Add New Grade
-                </button>
-                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#promoteModal">
-                    <i class="fa fa-level-up-alt me-2"></i>Promote Students
                 </button>
             </div>
         </div>
@@ -70,7 +67,6 @@
                 <table class="table grade-table mb-0">
                     <thead>
                         <tr>
-                            <th style="width: 60px;">ID</th>
                             <th>Grade Name</th>
                             <th style="width: 120px;">Order</th>
                             <th style="width: 200px;">Actions</th>
@@ -79,9 +75,6 @@
                     <tbody>
                         @forelse($getRecord as $value)
                         <tr>
-                            <td>
-                                <span class="row-number">#{{ $value->id }}</span>
-                            </td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <div class="grade-icon">
@@ -93,7 +86,7 @@
                                 </div>
                             </td>
                             <td>
-                                <span class="badge bg-primary fs-6">#{{ $value->order }}</span>
+                                <span class="row-number">{{ $value->order }}</span>
                             </td>
                             <td>
                                 <div class="action-buttons">
@@ -116,7 +109,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="4" class="text-center py-5">
+                            <td colspan="3" class="text-center py-5">
                                 <div class="empty-state">
                                     <i class="fa fa-inbox fa-3x mb-3"></i>
                                     <p class="mb-2">No grades found</p>
@@ -252,72 +245,6 @@
         </div>
     </div>
 </div>
-
-{{-- Promote Students Modal (Unchanged) --}}
-<div class="modal fade" id="promoteModal" tabindex="-1" aria-labelledby="promoteModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form action="{{ route('promotions.class') }}" method="POST">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title" id="promoteModalLabel">
-                        <i class="fa fa-level-up-alt me-2"></i>Promote Students to Next Grade
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-
-                <div class="modal-body">
-                    <p class="text-muted mb-3">
-                        This will promote all eligible students to the next grade based on <strong>Order</strong>.
-                    </p>
-
-                    <div class="mb-3">
-                        <label for="academic_year" class="form-label">
-                            Target Academic Year <span class="text-danger">*</span>
-                        </label>
-                        @if(($academicYears ?? collect())->isEmpty())
-                            <p class="text-danger mb-0" style="font-size:13px;">
-                                No academic year exists after
-                                <strong>{{ $currentAcademicYear?->name ?? 'the current year' }}</strong>.
-                                Create the next year and its first term first.
-                            </p>
-                        @else
-                            <select name="academic_year" id="academic_year" class="form-select" required>
-                                @foreach($academicYears as $ay)
-                                    <option value="{{ $ay->name }}"
-                                        {{ ($nextAcademicYear && $nextAcademicYear->id === $ay->id) ? 'selected' : '' }}>
-                                        {{ $ay->name }}
-                                        @if($nextAcademicYear && $nextAcademicYear->id === $ay->id) (next) @endif
-                                    </option>
-                                @endforeach
-                            </select>
-                            @if($currentAcademicYear)
-                                <small class="text-muted d-block mt-1">
-                                    Current year: <strong>{{ $currentAcademicYear->name }}</strong>. Only forward years are allowed.
-                                </small>
-                            @endif
-                        @endif
-                    </div>
-
-                    <div class="alert alert-warning">
-                        <i class="fa fa-exclamation-triangle me-2"></i>
-                        <strong>Note:</strong> This process cannot be undone.
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="fa fa-times me-1"></i>Cancel
-                    </button>
-                    <button type="submit" class="btn btn-warning" @if(($academicYears ?? collect())->isEmpty()) disabled @endif>
-                        <i class="fa fa-check me-1"></i>Confirm Promotion
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 
 <style>
 /* Base Variables */

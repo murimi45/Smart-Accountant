@@ -71,8 +71,9 @@
                             <th>Year</th>
                             <th>Start Date</th>
                             <th>End Date</th>
+                            <th>Terms</th>
                             <th>Status</th>
-                            <th style="width: 200px;">Actions</th>
+                            <th style="width: 280px;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -94,36 +95,57 @@
                                 <td>
                                     <span class="date-text">
                                         <i class="fa fa-calendar-day me-1"></i>
-                                        {{ \Carbon\Carbon::parse($year->start_date)->format('d M, Y') }}
+                                        {{ $year->start_date?->format('d M, Y') ?? '—' }}
                                     </span>
                                 </td>
                                 <td>
                                     <span class="date-text">
                                         <i class="fa fa-calendar-check me-1"></i>
-                                        {{ \Carbon\Carbon::parse($year->end_date)->format('d M, Y') }}
+                                        {{ $year->end_date?->format('d M, Y') ?? '—' }}
                                     </span>
                                 </td>
+                                <td>{{ $year->terms_count }}</td>
                                 <td>
-                                    @if($year->is_current)
+                                    @if($year->status === 'active' || $year->is_current)
                                         <span class="badge badge-success">
-                                            <i class="fa fa-check-circle me-1"></i>Current
+                                            <i class="fa fa-check-circle me-1"></i>Active
                                         </span>
+                                    @elseif($year->status === 'closed')
+                                        <span class="badge bg-secondary text-white">Closed</span>
                                     @else
-                                        <span class="badge-method">Inactive</span>
+                                        <span class="badge-method">Planned</span>
                                     @endif
                                 </td>
                                 <td>
-                                    <div class="action-buttons">
-                                        <button 
-                                            class="btn btn-sm btn-light editYearBtn"
-                                            data-id="{{ $year->id }}"
-                                            data-name="{{ $year->name }}"
-                                            data-start="{{ $year->start_date }}"
-                                            data-end="{{ $year->end_date }}"
-                                            data-current="{{ $year->is_current ? '1' : '0' }}"
-                                            title="Edit Academic Year">
-                                            <i class="fa fa-edit"></i>
-                                        </button>
+                                    <div class="action-buttons flex-wrap">
+                                        @if(!$year->isClosed())
+                                            <button
+                                                class="btn btn-sm btn-light editYearBtn"
+                                                data-id="{{ $year->id }}"
+                                                data-name="{{ $year->name }}"
+                                                data-start="{{ optional($year->start_date)->format('Y-m-d') }}"
+                                                data-end="{{ optional($year->end_date)->format('Y-m-d') }}"
+                                                data-current="{{ $year->is_current ? '1' : '0' }}"
+                                                title="Edit Academic Year">
+                                                <i class="fa fa-edit"></i>
+                                            </button>
+                                            @unless($year->is_current)
+                                                <form action="{{ route('academic-years.activate', $year) }}" method="POST" class="d-inline">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Set as active year"
+                                                            onclick="return confirm('Make {{ $year->name }} the active academic year?');">
+                                                        <i class="fa fa-play"></i>
+                                                    </button>
+                                                </form>
+                                            @endunless
+                                            <form action="{{ route('academic-years.close', $year) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Close year"
+                                                        onclick="return confirm('Close {{ $year->name }}? Terms will be deactivated. Historical records stay safe.');">
+                                                    <i class="fa fa-lock"></i>
+                                                </button>
+                                            </form>
+                                        @endif
                                         <form action="{{ route('academic-years.destroy', $year->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this year?');">
                                             @csrf
                                             @method('DELETE')
@@ -136,7 +158,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center py-5">
+                                <td colspan="7" class="text-center py-5">
                                     <div class="empty-state">
                                         <i class="fa fa-inbox fa-3x mb-3"></i>
                                         <p class="mb-2">No academic years available</p>
