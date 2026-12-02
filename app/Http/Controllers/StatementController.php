@@ -7,55 +7,67 @@ use ZipArchive;
 use Illuminate\Http\Request;
 use App\Models\Student;
 use App\Models\Invoice;
-use App\Models\Term;
-use App\Models\SmsLog;
-use App\Jobs\SendSmsJob;
+use App\Services\InvoiceService;
+use App\Services\OverdueSmsReminderService;
+use App\Support\TenantFilters;
+use App\Support\TenantStorage;
 
 class StatementController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | SINGLE STUDENT STATEMENT
-    | Downloads a PDF statement for one student across all their invoices
-    |--------------------------------------------------------------------------
-    */
-    public function single(Student $student)
+    public function single(Request $request, Student $student)
     {
-        // Load all non-voided invoices for this student through enrollments
-        $invoices = Invoice::where('student_id', $student->id)
+        $this->authorize('view', $student);
+
+        $schoolId = TenantFilters::schoolId();
+        $currentTerm = InvoiceService::currentTermForSchool($schoolId);
+
+        if ($request->filled('term_id')) {
+            TenantFilters::validate($request, ['term_id']);
+            $termId = (int) $request->term_id;
+        } else {
+            $termId = $currentTerm?->id;
+        }
+
+        $query = Invoice::where('school_id', $schoolId)
+            ->where('student_id', $student->id)
             ->excludeVoided()
             ->with(['items', 'payments', 'enrollment.schoolClass', 'enrollment.stream', 'term'])
-            ->orderBy('created_at')
-            ->get();
+            ->orderBy('created_at');
+
+        if ($termId) {
+            $query->where('term_id', $termId);
+        }
+
+        $invoices = $query->get();
+
+        if ($invoices->isEmpty()) {
+            return back()->with('error', 'No invoice found for this student in the selected term.');
+        }
 
         $pdf = Pdf::loadView('statements.single', compact('student', 'invoices'));
 
         return $pdf->download("Statement-{$student->full_name}.pdf");
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | BULK STATEMENTS — ZIP of PDFs per student
-    |--------------------------------------------------------------------------
-    */
     public function bulk(Request $request)
     {
-        $query = Invoice::with(['student', 'items', 'payments', 'enrollment.schoolClass'])
+        $schoolId = TenantFilters::validate($request);
+
+        $query = Invoice::where('school_id', $schoolId)
+            ->with(['student', 'items', 'payments', 'enrollment.schoolClass'])
             ->excludeVoided();
 
-        // Filter by term
         if ($request->filled('term_id')) {
             $query->where('term_id', $request->term_id);
         }
 
-        // Filter by class via enrollment
         if ($request->filled('class_id')) {
-            $query->whereHas('enrollment', function ($q) use ($request) {
-                $q->where('class_id', $request->class_id);
-            });
+            $query->whereHas('enrollment', TenantFilters::enrollmentClassFilter(
+                $schoolId,
+                (int) $request->class_id
+            ));
         }
 
-        // Group invoices by student
         $invoices = $query->get();
 
         if ($invoices->isEmpty()) {
@@ -65,11 +77,13 @@ class StatementController extends Controller
         $grouped = $invoices->groupBy('student_id');
 
         $zipFileName = 'Statements-' . now()->format('Y-m-d') . '.zip';
-        $zipPath     = storage_path("app/public/{$zipFileName}");
+        $zipRelative = 'exports/statements/'.$zipFileName;
+        TenantStorage::ensureDirectory($zipRelative, $schoolId);
+        $zipPath     = TenantStorage::absolutePath($zipRelative, $schoolId);
 
         $zip = new ZipArchive;
         if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
-            foreach ($grouped as $studentId => $studentInvoices) {
+            foreach ($grouped as $studentInvoices) {
                 $student = $studentInvoices->first()->student;
 
                 $pdf = Pdf::loadView('statements.single', [
@@ -85,26 +99,25 @@ class StatementController extends Controller
         return response()->download($zipPath)->deleteFileAfterSend(true);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | BULK BALANCE STATEMENTS — only students with outstanding balances
-    |--------------------------------------------------------------------------
-    */
     public function bulkBalanceStatements(Request $request)
     {
-        if (!$request->filled('term_id')) {
+        if (! $request->filled('term_id')) {
             return back()->with('error', 'Please select a term.');
         }
 
-        $query = Invoice::with(['student', 'items', 'payments', 'enrollment.schoolClass', 'term'])
+        $schoolId = TenantFilters::validate($request);
+
+        $query = Invoice::where('school_id', $schoolId)
+            ->with(['student', 'items', 'payments', 'enrollment.schoolClass', 'term'])
             ->excludeVoided()
             ->where('term_id', $request->term_id)
-            ->where('balance', '>', 0);   // only outstanding balances
+            ->where('balance', '>', 0);
 
         if ($request->filled('class_id')) {
-            $query->whereHas('enrollment', function ($q) use ($request) {
-                $q->where('class_id', $request->class_id);
-            });
+            $query->whereHas('enrollment', TenantFilters::enrollmentClassFilter(
+                $schoolId,
+                (int) $request->class_id
+            ));
         }
 
         $invoices = $query->get();
@@ -116,11 +129,13 @@ class StatementController extends Controller
         $grouped = $invoices->groupBy('student_id');
 
         $zipFileName = 'Balance-Statements-' . now()->format('Y-m-d') . '.zip';
-        $zipPath     = storage_path("app/public/{$zipFileName}");
+        $zipRelative = 'exports/balance-statements/'.$zipFileName;
+        TenantStorage::ensureDirectory($zipRelative, $schoolId);
+        $zipPath     = TenantStorage::absolutePath($zipRelative, $schoolId);
 
         $zip = new ZipArchive;
         if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
-            foreach ($grouped as $studentId => $studentInvoices) {
+            foreach ($grouped as $studentInvoices) {
                 $student = $studentInvoices->first()->student;
 
                 $pdf = Pdf::loadView('statements.balance', [
@@ -137,52 +152,35 @@ class StatementController extends Controller
         return response()->download($zipPath)->deleteFileAfterSend(true);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | BULK BALANCE SMS — queues SMS for students with outstanding balances
-    |--------------------------------------------------------------------------
-    */
-    public function sendBulkBalanceSms(Request $request)
+    public function sendBulkBalanceSms(Request $request, OverdueSmsReminderService $reminderService)
     {
-        if (!$request->filled('term_id')) {
+        if (! $request->filled('term_id')) {
             return back()->with('error', 'Please select a term.');
         }
 
-        $query = Invoice::with(['student'])
+        $schoolId = TenantFilters::validate($request);
+
+        $query = Invoice::where('school_id', $schoolId)
+            ->with(['student'])
             ->excludeVoided()
             ->where('term_id', $request->term_id)
             ->where('balance', '>', 0);
 
         if ($request->filled('class_id')) {
-            $query->whereHas('enrollment', function ($q) use ($request) {
-                $q->where('class_id', $request->class_id);
-            });
+            $query->whereHas('enrollment', TenantFilters::enrollmentClassFilter(
+                $schoolId,
+                (int) $request->class_id
+            ));
         }
 
-        $invoices = $query->get();
+        $queued = 0;
 
-        foreach ($invoices as $invoice) {
-            $student = $invoice->student;
-
-            if (!$student?->phone) continue;
-
-            // Normalise Kenyan phone number
-            $phone = preg_replace('/^0/', '+254', $student->phone);
-
-            $message = "Dear Parent, {$student->full_name} has an outstanding balance of KES " .
-                       number_format($invoice->balance, 2) .
-                       ". Kindly clear the balance. Thank you.";
-
-            $smsLog = SmsLog::create([
-                'to'         => $phone,
-                'message'    => $message,
-                'status'     => 'pending',
-                'student_id' => $student->id,
-            ]);
-
-            dispatch(new SendSmsJob($smsLog->id, $phone, $message));
+        foreach ($query->get() as $invoice) {
+            if ($reminderService->queueBalanceReminder($invoice)) {
+                $queued++;
+            }
         }
 
-        return back()->with('success', 'SMS sending jobs have been queued for students with outstanding balances.');
+        return back()->with('success', "SMS sending jobs have been queued for {$queued} student(s) with outstanding balances.");
     }
 }

@@ -10,6 +10,7 @@ use App\Models\AcademicYear;
 use App\Models\StudentEnrollment;
 use App\Models\PromotionRun;
 use App\Services\PromotionService;
+use App\Support\TenantRules;
 use Illuminate\Support\Facades\Auth;
 
 class PromotionController extends Controller
@@ -21,9 +22,11 @@ class PromotionController extends Controller
     */
     public function promoteToNextTerm(Request $request)
     {
+        $this->authorize('create', PromotionRun::class);
+
         $request->validate([
-            "from_term_id" => "required|exists:terms,id",
-            "to_term_id" => "required|exists:terms,id",
+            "from_term_id" => ["required", TenantRules::terms()],
+            "to_term_id" => ["required", TenantRules::terms()],
         ]);
 
         $schoolId = Auth::user()->school_id;
@@ -81,6 +84,17 @@ class PromotionController extends Controller
             );
         }
 
+        $feeError = PromotionService::validateDestinationClassFees(
+            $schoolId,
+            $toTermId,
+            PromotionService::classIdsForTermPromotion($schoolId, $fromTermId),
+            $toTerm->name . ($toTerm->year ? ' — ' . $toTerm->year : '')
+        );
+
+        if ($feeError) {
+            return redirect()->route('addclassfee')->with('error', $feeError);
+        }
+
         try {
             $run = $this->startPromotionRun(
                 $schoolId,
@@ -119,6 +133,8 @@ class PromotionController extends Controller
     */
     public function promoteToNextClass(Request $request)
     {
+        $this->authorize('create', PromotionRun::class);
+
         $request->validate([
             "academic_year" => "required|string|max:50",
         ]);
@@ -209,17 +225,24 @@ class PromotionController extends Controller
             );
         }
 
-        $nextYearFirstTerm = Term::where("school_id", $schoolId)
-            ->where("academic_year_id", $targetAcademicYear->id)
-            ->orderBy("start_date")
-            ->first();
+        $termsError = Term::validateRequiredTermsForYearPromotion(
+            $schoolId,
+            $targetAcademicYear->id,
+            $targetYearName
+        );
+
+        if ($termsError) {
+            return redirect()->route("addterm")->with("error", $termsError);
+        }
+
+        $nextYearFirstTerm = Term::firstInYear($schoolId, $targetAcademicYear->id);
 
         if (!$nextYearFirstTerm) {
             return redirect()
                 ->route("addterm")
                 ->with(
                     "error",
-                    "Next academic year's first term ({$targetYearName}) not found. Please create it first."
+                    "Academic year {$targetYearName} has no Term 1. Create Term 1 (term number 1) before promoting to the next year."
                 );
         }
 
@@ -230,6 +253,17 @@ class PromotionController extends Controller
 
         if ($configError) {
             return back()->with("error", $configError);
+        }
+
+        $feeError = PromotionService::validateDestinationClassFees(
+            $schoolId,
+            $nextYearFirstTerm->id,
+            PromotionService::destinationClassIdsForYearPromotion($schoolId, $activeTerm->id),
+            $nextYearFirstTerm->name . ' — ' . $targetYearName
+        );
+
+        if ($feeError) {
+            return redirect()->route('addclassfee')->with('error', $feeError);
         }
 
         try {
@@ -287,7 +321,8 @@ class PromotionController extends Controller
                 $activeKey
             ) {
                 // Lock any existing row for this slot (including failed with null key — optional)
-                $blocking = PromotionRun::where("active_key", $activeKey)
+                $blocking = PromotionRun::where('school_id', $schoolId)
+                    ->where("active_key", $activeKey)
                     ->lockForUpdate()
                     ->first();
 

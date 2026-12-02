@@ -8,6 +8,9 @@ use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\Invoice;
 use App\Models\AcademicYear;
+use App\Support\TenantBulkIds;
+use App\Support\TenantRules;
+use App\Support\TenantFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -39,48 +42,75 @@ class EnrollmentController extends Controller
             ? Term::nextInYear($schoolId, $activeTerm)
             : null;
 
-        // Term being viewed — admin can switch via filter, defaults to active
-        $termId = $request->filled('term_id') ? $request->term_id : $activeTerm?->id;
+        if ($request->filled('term_id') || $request->filled('class_id')) {
+            TenantFilters::validate($request, array_filter([
+                $request->filled('term_id') ? 'term_id' : null,
+                $request->filled('class_id') ? 'class_id' : null,
+            ]));
+        }
 
-        // 2. Build the enrollment query using scopes
-        $query = StudentEnrollment::with([
-                'student',                          // student name, admission
-                'schoolClass',                      // class name, level, is_final
-                'stream',                           // stream name e.g. "A"
-                'term',                             // term name
-                'invoice',                          // linked invoice (enrollment_id FK)
-            ])
-            
-            ->forTerm($termId)
-            ->visible()                             // excludes cancelled (audit-only)
-            ->search($request->search)
-            ->when($request->filled('class_id'), fn($q) => $q->forClass($request->class_id))
-            ->when($request->filled('status'),   fn($q) => $q->forStatus($request->status));
+        $termId = $request->filled('term_id') ? (int) $request->term_id : $activeTerm?->id;
 
-        // 3. Paginate — keeps large schools fast
-        $enrollments = $query
-            ->orderBy(
-                // Sort by class level so Class 1 appears before Class 8
-                Classes::select('order')
-                    ->whereColumn('classes.id', 'student_enrollments.class_id')
-                    ->limit(1)
-            )
-            ->orderBy('student_id')     // secondary sort: consistent ordering within class
-            ->paginate(25)
-            ->withQueryString();        // keeps filters active across pages
+        // No term yet (new school) — show an empty setup screen instead of crashing.
+        $emptyCounts = (object) [
+            'total'            => 0,
+            'promoting'        => 0,
+            'repeating'        => 0,
+            'inactive'         => 0,
+            'needs_correction' => 0,
+        ];
 
-        // 4. School-wide counts for the header stats bar
-        //    Always counts the whole school regardless of filters active
-        $counts = StudentEnrollment::forTerm($termId)
-            ->visible()
-            ->selectRaw("
-                COUNT(*) as total,
-                SUM(CASE WHEN status = 'active'           THEN 1 ELSE 0 END) as promoting,
-                SUM(CASE WHEN status = 'repeating'        THEN 1 ELSE 0 END) as repeating,
-                SUM(CASE WHEN status = 'inactive'         THEN 1 ELSE 0 END) as inactive,
-                SUM(CASE WHEN status = 'wrongly_promoted' THEN 1 ELSE 0 END) as needs_correction
-            ")
-            ->first();
+        if ($termId === null) {
+            $enrollments = StudentEnrollment::query()
+                ->whereRaw('0 = 1')
+                ->paginate(25)
+                ->withQueryString();
+            $counts = $emptyCounts;
+        } else {
+            // 2. Build the enrollment query using scopes
+            $query = StudentEnrollment::with([
+                    'student',                          // student name, admission
+                    'schoolClass',                      // class name, level, is_final
+                    'stream',                           // stream name e.g. "A"
+                    'term',                             // term name
+                    'invoice',                          // linked invoice (enrollment_id FK)
+                ])
+                ->where('school_id', $schoolId)
+                ->whereHas('student')
+                ->forTerm($termId)
+                ->visible()                             // excludes cancelled (audit-only)
+                ->search($request->search)
+                ->when($request->filled('class_id'), fn($q) => $q->forClass((int) $request->class_id))
+                ->when($request->filled('status'),   fn($q) => $q->forStatus($request->status));
+
+            // 3. Paginate — keeps large schools fast
+            $enrollments = $query
+                ->orderBy(
+                    // Sort by class level so Class 1 appears before Class 8
+                    Classes::select('order')
+                        ->whereColumn('classes.id', 'student_enrollments.class_id')
+                        ->where('classes.school_id', $schoolId)
+                        ->limit(1)
+                )
+                ->orderBy('student_id')     // secondary sort: consistent ordering within class
+                ->paginate(25)
+                ->withQueryString();        // keeps filters active across pages
+
+            // 4. School-wide counts for the header stats bar
+            //    Always counts the whole school regardless of filters active
+            $counts = StudentEnrollment::where('school_id', $schoolId)
+                ->forTerm($termId)
+                ->whereHas('student')
+                ->visible()
+                ->selectRaw("
+                    COUNT(*) as total,
+                    SUM(CASE WHEN status = 'active'           THEN 1 ELSE 0 END) as promoting,
+                    SUM(CASE WHEN status = 'repeating'        THEN 1 ELSE 0 END) as repeating,
+                    SUM(CASE WHEN status = 'inactive'         THEN 1 ELSE 0 END) as inactive,
+                    SUM(CASE WHEN status = 'wrongly_promoted' THEN 1 ELSE 0 END) as needs_correction
+                ")
+                ->first() ?? $emptyCounts;
+        }
 
         // 5. Sidebar data for filter dropdowns
         $classes = Classes::where('school_id', $schoolId)
@@ -129,7 +159,16 @@ class EnrollmentController extends Controller
         ]);
 
         $schoolId   = Auth::user()->school_id;
-        $enrollment = StudentEnrollment::findOrFail($enrollmentId);
+        $enrollment = StudentEnrollment::where('school_id', $schoolId)->findOrFail($enrollmentId);
+        $this->authorize('update', $enrollment);
+
+        $activeTerm = Term::current1($schoolId);
+        if (! $activeTerm || (int) $enrollment->term_id !== (int) $activeTerm->id) {
+            return redirect()->back()->with(
+                'error',
+                'Enrollment status can only be changed for the current term.'
+            );
+        }
 
         // If the student already has an active enrollment for this term
         // and admin is trying to change it → flag as wrongly_promoted instead
@@ -161,9 +200,18 @@ class EnrollmentController extends Controller
 
         $enrollment->update(['status' => $newStatus]);
 
-        $message = $newStatus === StudentEnrollment::STATUS_INACTIVE
-            ? 'Student marked inactive. Their invoice for this term has been voided.'
-            : 'Status updated.';
+        $message = 'Status updated.';
+        if ($newStatus === StudentEnrollment::STATUS_INACTIVE) {
+            $invoice = $enrollment->invoice()->first();
+            $message = match (true) {
+                $invoice?->status === Invoice::STATUS_VOIDED =>
+                    'Student marked inactive. Their invoice for this term has been voided.',
+                $invoice && (float) $invoice->amount_paid > 0 =>
+                    'Student marked inactive. Their invoice was kept because payments exist; the remaining balance is still due.',
+                default =>
+                    'Student marked inactive.',
+            };
+        }
 
         return redirect()->back()->with('success', $message);
     }
@@ -179,8 +227,9 @@ class EnrollmentController extends Controller
     {
         $schoolId   = Auth::user()->school_id;
         $enrollment = StudentEnrollment::with(['student', 'schoolClass', 'stream', 'invoice'])
-            
+            ->where('school_id', $schoolId)
             ->findOrFail($enrollmentId);
+        $this->authorize('update', $enrollment);
 
         // Available classes for the correction dropdown
         $classes = Classes::where('school_id', $schoolId)
@@ -188,7 +237,7 @@ class EnrollmentController extends Controller
             ->get();
 
         // Available streams
-        $streams = \App\Models\Stream::where('school_id', $schoolId)->get();
+        $streams = \App\Models\Stream::all();
 
         return response()->json([
             'enrollment'    => $enrollment,
@@ -211,16 +260,18 @@ class EnrollmentController extends Controller
     public function executeCorrection(Request $request, int $enrollmentId)
     {
         $request->validate([
-            'correct_class_id'  => 'required|exists:classes,id',
-            'correct_stream_id' => 'nullable|exists:streams,id',
+            'correct_class_id'  => ['required', TenantRules::classes()],
+            'correct_stream_id' => ['nullable', TenantRules::streamInSchool()],
             'correction_reason' => 'required|string|max:500',
+            'school_id'         => TenantRules::prohibitedSchoolId(),
         ]);
 
         $schoolId = Auth::user()->school_id;
 
         $wrongEnrollment = StudentEnrollment::with(['invoice', 'student'])
-           
+            ->where('school_id', $schoolId)
             ->findOrFail($enrollmentId);
+        $this->authorize('update', $wrongEnrollment);
 
         DB::transaction(function () use ($wrongEnrollment, $request, $schoolId) {
 
@@ -244,7 +295,6 @@ class EnrollmentController extends Controller
 
             // 3. Create the corrected enrollment — inherits the prior-term link
             $correctedEnrollment = StudentEnrollment::create([
-                'school_id'                   => $schoolId,
                 'student_id'                  => $wrongEnrollment->student_id,
                 'class_id'                    => $request->correct_class_id,
                 'stream_id'                   => $request->correct_stream_id
@@ -278,11 +328,21 @@ class EnrollmentController extends Controller
         $request->validate([
             'statuses'   => 'required|array',
             'statuses.*' => 'required|in:active,repeating,inactive',
+            'school_id'  => TenantRules::prohibitedSchoolId(),
         ]);
 
-        DB::transaction(function () use ($request) {
+        $schoolId = Auth::user()->school_id;
+
+        TenantBulkIds::assertBelongToSchool(
+            StudentEnrollment::class,
+            array_keys($request->statuses),
+            $schoolId
+        );
+
+        DB::transaction(function () use ($request, $schoolId) {
             foreach ($request->statuses as $enrollmentId => $status) {
-                StudentEnrollment::where('id', $enrollmentId)
+                StudentEnrollment::where('school_id', $schoolId)
+                    ->where('id', $enrollmentId)
                     ->whereNull('promoted_from_enrollment_id') // only pre-promotion rows
                     ->update(['status' => $status]);
             }

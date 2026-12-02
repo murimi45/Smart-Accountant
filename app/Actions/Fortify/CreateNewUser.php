@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Models\User;
 use App\Models\Schools;
+use Database\Seeders\AccountsTableSeeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -46,14 +47,17 @@ class CreateNewUser implements CreatesNewUsers
             'subscription_status' => 'inactive',
         ]);
 
+        (new AccountsTableSeeder)->run($school->id);
+
         // ✅ Create the Admin User (linked to the school)
-        $user = User::create([
+        $user = new User([
             'admin_name' => $input['admin_name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
             'role' => 'admin',
-            'school_id' => $school->id,
         ]);
+        $user->school_id = $school->id;
+        $user->save();
 
         return $user; // ✅ Fortify auto-logs in the user after this
     }
