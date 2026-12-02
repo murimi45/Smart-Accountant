@@ -4,7 +4,7 @@
     <ul class="list-unstyled components">
         <li>
             <a href="#usersMenu" data-toggle="collapse" aria-expanded="{{ Request::is('admins*') || Request::is('accountants*') ? 'true' : 'false' }}" class="dropdown-toggle">
-                <i class="fa fa-users purple_color"></i>
+                <i class="fa fa-users"></i>
                 <span>Users</span>
             </a>
             <ul class="collapse list-unstyled {{ Request::is('admins*') || Request::is('accountants*') ? 'show' : '' }}" id="usersMenu">
@@ -14,7 +14,7 @@
         </li>
         <li>
             <a href="#levelMenu" data-toggle="collapse" aria-expanded="{{ Request::is('class*') || Request::is('term*') || Request::is('streams*') || Request::is('academic-years*') ? 'true' : 'false' }}" class="dropdown-toggle">
-                <i class="fa fa-graduation-cap purple_color"></i>
+                <i class="fa fa-graduation-cap"></i>
                 <span>Academic Setup</span>
             </a>
             <ul class="collapse list-unstyled {{ Request::is('class*') || Request::is('term*') || Request::is('streams*') || Request::is('academic-years*') ? 'show' : '' }}" id="levelMenu">
@@ -27,7 +27,7 @@
         @module('accountant')
         <li>
             <a href="{{ route('payment_channels.index') }}" class="{{ Request::is('payment_channels*') ? 'active' : '' }}">
-                <i class="fa fa-cog orange_color"></i>
+                <i class="fa fa-cog"></i>
                 <span>Payment Channels</span>
             </a>
         </li>

@@ -6,7 +6,7 @@
         <ul class="list-unstyled components">
             <li>
                 <a href="{{ route('hr.index') }}" class="{{ Request::is('hr*') ? 'active' : '' }}">
-                    <i class="fa fa-id-badge purple_color"></i>
+                    <i class="fa fa-id-badge"></i>
                     <span>HR Home</span>
                 </a>
             </li>

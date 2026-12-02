@@ -32,11 +32,11 @@
     </li>
 </ul>
 
-<?php if (! $__env->hasRenderedOnce('2ba22cd0-7c6b-4b53-afe3-7f467f909302')): $__env->markAsRenderedOnce('2ba22cd0-7c6b-4b53-afe3-7f467f909302'); ?>
+<?php if (! $__env->hasRenderedOnce('2b04c34d-11d1-4338-baba-57edefc5f555')): $__env->markAsRenderedOnce('2b04c34d-11d1-4338-baba-57edefc5f555'); ?>
 <style>
 /* Subjects Navigation Pills */
 .subject-nav {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --gray-100: #f3f4f6;
     --gray-200: #e5e7eb;
     --gray-300: #d1d5db;

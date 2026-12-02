@@ -67,7 +67,6 @@
                 <table class="table grade-table mb-0">
                     <thead>
                         <tr>
-                            <th style="width: 60px;">ID</th>
                             <th>Grade Name</th>
                             <th style="width: 120px;">Order</th>
                             <th style="width: 200px;">Actions</th>
@@ -76,9 +75,6 @@
                     <tbody>
                         <?php $__empty_1 = true; $__currentLoopData = $getRecord; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                         <tr>
-                            <td>
-                                <span class="row-number">#<?php echo e($value->id); ?></span>
-                            </td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <div class="grade-icon">
@@ -91,7 +87,7 @@
                                 </div>
                             </td>
                             <td>
-                                <span class="badge bg-primary fs-6">#<?php echo e($value->order); ?></span>
+                                <span class="row-number"><?php echo e($value->order); ?></span>
                             </td>
                             <td>
                                 <div class="action-buttons">
@@ -114,7 +110,7 @@
                         </tr>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                         <tr>
-                            <td colspan="4" class="text-center py-5">
+                            <td colspan="3" class="text-center py-5">
                                 <div class="empty-state">
                                     <i class="fa fa-inbox fa-3x mb-3"></i>
                                     <p class="mb-2">No grades found</p>
@@ -254,7 +250,7 @@
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -408,8 +404,8 @@
 }
 
 .btn-primary:hover {
-    background-color: #2a8cbd;
-    border-color: #2a8cbd;
+    background-color: #5fa732;
+    border-color: #5fa732;
 }
 
 .btn-success {
@@ -518,7 +514,7 @@
 }
 
 .alert-info {
-    background-color: #e0f2fe;
+    background-color: #e8f5e0;
     color: #075985;
 }
 
@@ -577,7 +573,7 @@
 .form-control:focus,
 .form-select:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(54, 169, 226, 0.1);
+    box-shadow: 0 0 0 3px rgba(121, 195, 71, 0.15);
 }
 
 /* Class Input Group */

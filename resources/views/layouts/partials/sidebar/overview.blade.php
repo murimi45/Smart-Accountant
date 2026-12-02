@@ -4,7 +4,7 @@
         <li>
             <a href="{{ url('/dashboard') }}"
                class="{{ Request::segment(1) == 'dashboard' ? 'active' : '' }}">
-                <i class="fa fa-tachometer blue_color"></i>
+                <i class="fa fa-tachometer"></i>
                 <span>Dashboard</span>
             </a>
         </li>

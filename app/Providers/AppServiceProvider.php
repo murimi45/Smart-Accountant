@@ -16,6 +16,8 @@ use App\Observers\ExpenseObserver;
 use App\Observers\StudentObserver;
 use App\Models\StudentEnrollment;
 use App\Observers\EnrollmentObserver;
+use App\Core\Modules\ModuleRegistry;
+use Illuminate\Support\Facades\Blade;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -40,5 +42,17 @@ class AppServiceProvider extends ServiceProvider
         OtherIncome::observe(OtherIncomeObserver::class);
         InvoicePayment::observe(InvoicePaymentObserver::class);
         StudentEnrollment::observe(EnrollmentObserver::class);
+
+        Blade::if('module', function (string $slug) {
+            $schoolId = auth()->user()?->school_id;
+
+            return $schoolId && ModuleRegistry::schoolHas((int) $schoolId, $slug);
+        });
+
+        Blade::if('role', function (string ...$roles) {
+            $user = auth()->user();
+
+            return $user && $user->hasRole(...$roles);
+        });
     }
 }

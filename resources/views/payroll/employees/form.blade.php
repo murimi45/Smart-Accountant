@@ -2,7 +2,7 @@
 
 @section('main')
 @php $editing = $employee->exists; @endphp
-<div class="main-wrapper">
+<div class="main-wrapper app-form">
     <div class="page-header mb-4">
         <div class="row align-items-center">
             <div class="col-md-6">
@@ -201,4 +201,5 @@
         </div>
     @endif
 </div>
+@include('layouts.partials.app-form')
 @endsection

@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
-use App\Models\Scopes\SchoolScope;
+use App\Models\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class AcademicYear extends Model
 {
-    use HasFactory;
+    use HasFactory, BelongsToSchool;
 
     public const STATUS_PLANNED = 'planned';
     public const STATUS_ACTIVE = 'active';
@@ -31,11 +31,6 @@ class AcademicYear extends Model
         'end_date' => 'date',
         'closed_at' => 'datetime',
     ];
-
-    protected static function booted()
-    {
-        static::addGlobalScope(new SchoolScope);
-    }
 
     public function school()
     {

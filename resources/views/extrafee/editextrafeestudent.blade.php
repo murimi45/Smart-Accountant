@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('main')
-<div class="main-wrapper">
+<div class="main-wrapper app-form">
     {{-- Page Header --}}
     <div class="page_title">
         <div class="row align-items-center mb-4">
@@ -33,7 +33,7 @@
     <div class="row">
         <div class="col-12">
             <div class="white_shd full margin_bottom_30" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0;">
-                <div class="full graph_head" style="background: linear-gradient(135deg, #36a9e2 0%, #1e88c7 100%); padding: 25px 30px; border-radius: 12px 12px 0 0;">
+                <div class="full graph_head" style="background: linear-gradient(135deg, #79c347 0%, #5fa732 100%); padding: 25px 30px; border-radius: 12px 12px 0 0;">
                     <div class="heading1 margin_0">
                         <h2 style="font-size: 20px; color: #fff; font-weight: 600; margin: 0; display: flex; align-items: center;">
                             <i class="fa fa-edit me-3" style="font-size: 24px;"></i>
@@ -50,7 +50,7 @@
                         {{-- Fee Selection Section --}}
                         <div class="form-section mb-4" style="background: #fafbfc; padding: 25px; border-radius: 10px; border: 1px solid #f0f0f0;">
                             <h5 class="mb-4" style="color: #2c3e50; font-weight: 600; font-size: 16px; display: flex; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #e8eaed;">
-                                <i class="fa fa-receipt me-2" style="color: #36a9e2;"></i>
+                                <i class="fa fa-receipt me-2" style="color: #79c347;"></i>
                                 Fee Information
                             </h5>
                             <div class="row">
@@ -98,7 +98,7 @@
                                 <div class="card-header" style="background: #fafbfc; padding: 15px 20px; border-bottom: 1px solid #e8eaed;">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <h5 style="margin: 0; font-size: 16px; font-weight: 600; color: #2c3e50;">
-                                            <i class="fa fa-users me-2" style="color: #36a9e2;"></i>
+                                            <i class="fa fa-users me-2" style="color: #79c347;"></i>
                                             Student Selection
                                             <span class="badge bg-primary ms-2" style="font-size: 12px; padding: 6px 12px; border-radius: 20px;">
                                                 {{ count($students) }}
@@ -148,7 +148,7 @@
                                                             $studentAdmission = $student?->admission ?? 'N/A';
                                                         @endphp
                                                         <div class="d-flex align-items-center">
-                                                            <div class="user-avatar me-2" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #36a9e2 0%, #1e88c7 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 12px;">
+                                                            <div class="user-avatar me-2" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #79c347 0%, #5fa732 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 12px;">
                                                                 {{ strtoupper(substr($studentName, 0, 1)) }}
                                                             </div>
                                                             <strong>{{ $studentName }}</strong>
@@ -198,14 +198,14 @@
 /* Form Controls */
 .form-select:focus,
 .form-control:focus {
-    border-color: #36a9e2;
+    border-color: #79c347;
     box-shadow: 0 0 0 0.2rem rgba(54, 169, 226, 0.15);
 }
 
 /* Checkbox Styling */
 .form-check-input:checked {
-    background-color: #36a9e2;
-    border-color: #36a9e2;
+    background-color: #79c347;
+    border-color: #79c347;
 }
 
 #select_all {
@@ -216,7 +216,7 @@
 
 /* Button Styles */
 .btn-primary {
-    background: linear-gradient(135deg, #36a9e2 0%, #1e88c7 100%);
+    background: linear-gradient(135deg, #79c347 0%, #5fa732 100%);
     border: none;
     transition: all 0.3s ease;
 }
@@ -239,7 +239,7 @@
 
 /* Text Purple */
 .text-purple {
-    color: #8e68ef !important;
+    color: #79c347 !important;
 }
 
 /* Responsive Design */
@@ -378,4 +378,5 @@ document.addEventListener('DOMContentLoaded', function () {
     updateUIBasedOnFee();
 });
 </script>
+@include('layouts.partials.app-form')
 @endsection

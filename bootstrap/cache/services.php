@@ -39,6 +39,8 @@
     35 => 'App\\Providers\\AppServiceProvider',
     36 => 'App\\Providers\\AuthServiceProvider',
     37 => 'App\\Providers\\EventServiceProvider',
+    38 => 'App\\Modules\\Finance\\Providers\\FinanceServiceProvider',
+    39 => 'App\\Modules\\Hr\\Providers\\HrServiceProvider',
   ),
   'eager' => 
   array (
@@ -65,6 +67,8 @@
     20 => 'App\\Providers\\AppServiceProvider',
     21 => 'App\\Providers\\AuthServiceProvider',
     22 => 'App\\Providers\\EventServiceProvider',
+    23 => 'App\\Modules\\Finance\\Providers\\FinanceServiceProvider',
+    24 => 'App\\Modules\\Hr\\Providers\\HrServiceProvider',
   ),
   'deferred' => 
   array (

@@ -12,13 +12,19 @@
             <i class="fa fa-tags me-2"></i>Assessment Types
         </a>
     </li>
+    <li class="nav-item">
+        <a class="nav-link {{ request()->routeIs('grading-schemes.*') ? 'active' : '' }}"
+           href="{{ route('grading-schemes.index') }}">
+            <i class="fa fa-sliders me-2"></i>Grading Schemes
+        </a>
+    </li>
 </ul>
 
 @once
 <style>
 /* Examination Navigation Pills */
 .exam-nav {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --gray-100: #f3f4f6;
     --gray-200: #e5e7eb;
     --gray-300: #d1d5db;

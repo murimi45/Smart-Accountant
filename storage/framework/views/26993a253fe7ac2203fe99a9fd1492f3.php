@@ -1,0 +1,1 @@
+<?php /**PATH /Users/allanmurimi/Projects/Smart-Accountant/resources/views/income/incomesource.blade.php ENDPATH**/ ?>

@@ -12,13 +12,19 @@
             <i class="fa fa-tags me-2"></i>Assessment Types
         </a>
     </li>
+    <li class="nav-item">
+        <a class="nav-link <?php echo e(request()->routeIs('grading-schemes.*') ? 'active' : ''); ?>"
+           href="<?php echo e(route('grading-schemes.index')); ?>">
+            <i class="fa fa-sliders me-2"></i>Grading Schemes
+        </a>
+    </li>
 </ul>
 
-<?php if (! $__env->hasRenderedOnce('bd20f793-c68b-49cd-81bc-3b1057b67db1')): $__env->markAsRenderedOnce('bd20f793-c68b-49cd-81bc-3b1057b67db1'); ?>
+<?php if (! $__env->hasRenderedOnce('064df724-b7f9-4837-bbb5-2bc5d39fe5ce')): $__env->markAsRenderedOnce('064df724-b7f9-4837-bbb5-2bc5d39fe5ce'); ?>
 <style>
 /* Examination Navigation Pills */
 .exam-nav {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --gray-100: #f3f4f6;
     --gray-200: #e5e7eb;
     --gray-300: #d1d5db;

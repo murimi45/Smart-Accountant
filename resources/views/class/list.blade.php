@@ -249,7 +249,7 @@
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -403,8 +403,8 @@
 }
 
 .btn-primary:hover {
-    background-color: #2a8cbd;
-    border-color: #2a8cbd;
+    background-color: #5fa732;
+    border-color: #5fa732;
 }
 
 .btn-success {
@@ -513,7 +513,7 @@
 }
 
 .alert-info {
-    background-color: #e0f2fe;
+    background-color: #e8f5e0;
     color: #075985;
 }
 
@@ -572,7 +572,7 @@
 .form-control:focus,
 .form-select:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(54, 169, 226, 0.1);
+    box-shadow: 0 0 0 3px rgba(121, 195, 71, 0.15);
 }
 
 /* Class Input Group */

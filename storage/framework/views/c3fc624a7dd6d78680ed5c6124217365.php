@@ -148,10 +148,23 @@
                                    class="form-control no-wheel"
                                    value="<?php echo e($weightValue); ?>" placeholder="Leave blank for none">
                         </div>
-                        <div class="col-md-9 d-flex align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Grading scheme</label>
+                            <select name="grading_scheme_id" class="form-select">
+                                <option value="">School default</option>
+                                <?php $__currentLoopData = $schemes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $scheme): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <option value="<?php echo e($scheme->id); ?>" <?php if((string) old('grading_scheme_id', $exam?->grading_scheme_id ?? '') === (string) $scheme->id): echo 'selected'; endif; ?>>
+                                        <?php echo e($scheme->name); ?>
+
+                                    </option>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
                             <div class="form-hint mb-2">
                                 Only set a weight if your school combines assessments into one term result.
                                 Leave it blank to report this assessment on its own. Weights do not have to add up to 100%.
+                                Leave the scheme blank to use the school default for this kind of assessment.
                             </div>
                         </div>
                     </div>

@@ -1,7 +1,7 @@
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -283,8 +283,8 @@
 }
 
 .btn-primary:hover {
-    background-color: #2a8cbd;
-    border-color: #2a8cbd;
+    background-color: #5fa732;
+    border-color: #5fa732;
 }
 
 .btn-success {
@@ -399,6 +399,91 @@
 .subject-row .marks-input {
     width: 130px;
     flex-shrink: 0;
+}
+
+/* Locked exam: one collapsed row per class, chips for learning areas */
+.class-fold {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--border-radius);
+    margin-bottom: 12px;
+    background: #fff;
+}
+
+.class-fold summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--gray-50);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    list-style: none;
+}
+
+.class-fold summary::-webkit-details-marker {
+    display: none;
+}
+
+.class-fold-side {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.class-fold summary .class-name {
+    min-width: 0;
+}
+
+.class-fold-meta {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-500);
+    white-space: nowrap;
+}
+
+.class-fold summary .fa-chevron-down {
+    color: var(--gray-400);
+    font-size: 12px;
+    transition: transform 0.15s;
+}
+
+.class-fold[open] summary {
+    border-bottom: 1px solid var(--gray-200);
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+.class-fold[open] summary .fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+.class-fold-body {
+    padding: 14px 16px;
+}
+
+.area-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.area-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-900);
+}
+
+.area-chip-marks {
+    font-weight: 600;
+    color: var(--gray-500);
 }
 
 /* Timeline (audit trail) */

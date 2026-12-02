@@ -160,7 +160,7 @@
 
 <style>
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -184,7 +184,7 @@
 
 .btn { border-radius: var(--border-radius); padding: 8px 16px; font-size: 14px; font-weight: 500; }
 .btn-primary          { background: var(--primary-color); border-color: var(--primary-color); color: white; }
-.btn-primary:hover    { background: #2a8cbd; }
+.btn-primary:hover    { background: #5fa732; }
 .btn-outline-secondary{ color: var(--gray-700); border-color: var(--gray-300); background: white; }
 .btn-outline-secondary:hover { background: var(--gray-50); }
 

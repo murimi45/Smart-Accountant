@@ -54,6 +54,12 @@
                     <div class="summary-label">Still missing</div>
                     <div class="summary-value">{{ $missing->count() }}</div>
                 </div>
+                @if($showGrades && $subjectMean !== null)
+                    <div>
+                        <div class="summary-label">Subject mean</div>
+                        <div class="summary-value">{{ \App\Models\ExamResult::formatNumber($subjectMean) }}%</div>
+                    </div>
+                @endif
             </div>
 
             @if($sheet?->status === 'returned' && $sheet->return_reason)
@@ -86,6 +92,9 @@
                                 <th>Learner</th>
                                 <th style="width: 160px;">Entry</th>
                                 <th style="width: 140px;">Score</th>
+                                @if($showGrades)
+                                    <th style="width: 140px;">Grade</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -114,10 +123,26 @@
                                                value="{{ $score }}"
                                                @disabled(! $editable || $entry !== 'mark')>
                                     </td>
+                                    @if($showGrades)
+                                        @php $result = $resultsByStudent->get($learner->student_id); @endphp
+                                        <td>
+                                            @if($result && $result->entry === 'mark')
+                                                <div class="grade-name">{{ $result->grade_label ?? '—' }}</div>
+                                                <div class="description-text">
+                                                    {{ \App\Models\ExamResult::formatNumber($result->percentage) }}%
+                                                    @if($result->position) · pos {{ $result->position }} @endif
+                                                </div>
+                                            @elseif($result)
+                                                <span class="description-text">{{ \App\Models\ExamMark::ENTRIES[$result->entry] ?? $result->entry }}</span>
+                                            @else
+                                                —
+                                            @endif
+                                        </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="text-center py-4 empty-state">
+                                    <td colspan="{{ $showGrades ? 4 : 3 }}" class="text-center py-4 empty-state">
                                         No active learners are enrolled in this class for {{ $exam->term?->name }}.
                                     </td>
                                 </tr>

@@ -374,9 +374,11 @@ class MarkSheetService
 
             $from = $locked->status;
             $apply($locked);
-            $this->audit($locked->fresh(), $user, $from, $action);
+            $fresh = $locked->fresh();
+            $this->audit($fresh, $user, $from, $action);
+            app(GradingService::class)->syncSheet($fresh);
 
-            return $locked->fresh();
+            return $fresh->fresh();
         });
     }
 

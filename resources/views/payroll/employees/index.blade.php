@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('main')
-<div class="main-wrapper">
+<div class="main-wrapper app-form">
     <div class="page-header mb-4">
         <div class="row align-items-center">
             <div class="col-md-6">
@@ -68,4 +68,5 @@
         @endif
     </div>
 </div>
+@include('layouts.partials.app-form')
 @endsection

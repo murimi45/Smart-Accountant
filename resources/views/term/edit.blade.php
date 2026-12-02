@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('main')
 
-<div class="main-wrapper">
+<div class="main-wrapper app-form">
     {{-- Page Header --}}
     <div class="page_title">
         <div class="row align-items-center mb-4">
@@ -47,7 +47,7 @@
     <div class="row">
         <div class="col-12">
             <div class="white_shd full margin_bottom_30" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0;">
-                <div class="full graph_head" style="background: linear-gradient(135deg, #36a9e2 0%, #1e88c7 100%); padding: 25px 30px; border-radius: 12px 12px 0 0;">
+                <div class="full graph_head" style="background: linear-gradient(135deg, #79c347 0%, #5fa732 100%); padding: 25px 30px; border-radius: 12px 12px 0 0;">
                     <h2 style="font-size: 20px; color: #fff; font-weight: 600; margin: 0;">
                         <i class="fa fa-edit me-3"></i>Term Information
                     </h2>
@@ -191,9 +191,10 @@
 }
 .form-control:focus,
 .form-select:focus {
-    border-color: #36a9e2;
+    border-color: #79c347;
     box-shadow: 0 0 0 0.2rem rgba(54, 169, 226, 0.15);
 }
 </style>
 
+@include('layouts.partials.app-form')
 @endsection

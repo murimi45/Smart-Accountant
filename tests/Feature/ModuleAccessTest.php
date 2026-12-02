@@ -5,11 +5,14 @@ namespace Tests\Feature;
 use App\Core\Modules\ModuleRegistry;
 use App\Models\Module;
 use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\Support\TenantFixtureBuilder;
 use Tests\TestCase;
 
 class ModuleAccessTest extends TestCase
 {
+    use DatabaseTransactions;
+
     private array $fixtures;
 
     protected function setUp(): void
@@ -17,6 +20,12 @@ class ModuleAccessTest extends TestCase
         parent::setUp();
 
         $this->fixtures = TenantFixtureBuilder::createPair();
+
+        foreach (['adminA', 'adminB', 'accountantA', 'accountantB'] as $key) {
+            $this->fixtures[$key]->forceFill(['two_factor_enabled' => true])->save();
+        }
+
+        $this->withSession(['two_factor_passed' => true]);
     }
 
     public function test_school_with_accountant_can_open_invoices(): void
@@ -108,10 +117,10 @@ class ModuleAccessTest extends TestCase
         $this->actingAs($this->fixtures['adminA'])
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Academics is ready')
-            ->assertDontSee('Fee Summary')
+            ->assertSee('Academics')
+            ->assertDontSee('Finance')
             ->assertDontSee('Transaction History')
-            ->assertDontSee('Financial Reports')
+            ->assertDontSee('Financial reports')
             ->assertDontSee('SMS Logs');
     }
 
@@ -120,9 +129,17 @@ class ModuleAccessTest extends TestCase
         $this->actingAs($this->fixtures['adminA'])
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Fee Summary')
-            ->assertSee('Transaction History')
-            ->assertDontSee('Academics is ready');
+            ->assertSee('Users')
+            ->assertSee('Academics')
+            ->assertSee('Finance')
+            ->assertDontSee('Transaction History');
+
+        $this->actingAs($this->fixtures['accountantA'])
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Fee summary')
+            ->assertSee('Cashbook')
+            ->assertDontSee('Academics');
     }
 
     public function test_hr_manager_can_open_hr_home_when_module_enabled(): void

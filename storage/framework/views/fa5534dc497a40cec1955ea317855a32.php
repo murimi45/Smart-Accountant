@@ -1,0 +1,1 @@
+<?php /**PATH /Users/allanmurimi/Projects/Smart-Accountant/resources/views/accountant/edit.blade.php ENDPATH**/ ?>

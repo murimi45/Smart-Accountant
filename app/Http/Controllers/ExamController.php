@@ -6,8 +6,10 @@ use App\Models\AcademicYear;
 use App\Models\AssessmentType;
 use App\Models\ClassSubject;
 use App\Models\Exam;
+use App\Models\GradingScheme;
 use App\Models\Stream;
 use App\Models\Term;
+use App\Services\GradingService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -66,6 +68,7 @@ class ExamController extends Controller
             'changes' => $exam->statusChanges()->with('user')->get(),
             'hasAuthority' => $user->hasExamAuthority(),
             'weightTotal' => $this->termWeightTotal($exam),
+            'gradingScheme' => app(GradingService::class)->schemeFor($exam),
         ]);
     }
 
@@ -98,11 +101,16 @@ class ExamController extends Controller
                 'name' => $this->nameRules($request, $exam->academic_year_id, $exam->term_id, $exam->id),
                 'description' => 'nullable|string|max:1000',
                 'weight' => 'nullable|integer|min:0|max:100',
+                'grading_scheme_id' => ['nullable', Rule::exists('grading_schemes', 'id')->where(fn ($query) => $query->where('school_id', auth()->user()->school_id)->whereNull('deleted_at'))],
             ]);
             $data['weight'] = $this->normaliseWeight($data['weight'] ?? null);
+            if (array_key_exists('grading_scheme_id', $data)) {
+                $data['grading_scheme_id'] = $data['grading_scheme_id'] ?: null;
+            }
         }
 
         $exam->update($data);
+        app(GradingService::class)->syncExam($exam->fresh());
 
         return redirect()
             ->route('exams.show', $exam)
@@ -133,6 +141,7 @@ class ExamController extends Controller
             'years' => AcademicYear::open()->orderByDesc('start_date')->get(),
             'terms' => Term::orderBy('term_number')->get(),
             'types' => AssessmentType::active()->orderBy('sort_order')->orderBy('name')->get(),
+            'schemes' => GradingScheme::active()->orderBy('kind')->orderBy('name')->get(),
             'currentYearId' => AcademicYear::current()?->id,
         ];
     }
@@ -154,6 +163,7 @@ class ExamController extends Controller
             'marks_open_date' => 'nullable|date',
             'marks_close_date' => 'nullable|date|after_or_equal:marks_open_date',
             'weight' => 'nullable|integer|min:0|max:100',
+            'grading_scheme_id' => ['nullable', Rule::exists('grading_schemes', 'id')->where(fn ($query) => $query->where('school_id', auth()->user()->school_id)->whereNull('deleted_at'))],
         ]);
 
         $year = AcademicYear::findOrFail($data['academic_year_id']);
@@ -171,6 +181,9 @@ class ExamController extends Controller
         }
 
         $data['weight'] = $this->normaliseWeight($data['weight'] ?? null);
+        if (array_key_exists('grading_scheme_id', $data)) {
+            $data['grading_scheme_id'] = $data['grading_scheme_id'] ?: null;
+        }
 
         return $data;
     }

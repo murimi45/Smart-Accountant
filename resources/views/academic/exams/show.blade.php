@@ -56,13 +56,13 @@
     {{-- Page Header --}}
     <div class="page-header mb-4">
         <div class="row align-items-center">
-            <div class="col-md-8">
+            <div class="col-lg-6">
                 <h4 class="mb-1">{{ $exam->name }}</h4>
                 <p class="text-muted mb-0">
                     {{ $exam->assessmentType?->name }} · {{ $exam->term?->name }} · {{ $exam->academicYear?->name }}
                 </p>
             </div>
-            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <div class="col-lg-6 text-lg-end mt-3 mt-lg-0 d-flex flex-wrap gap-2 justify-content-lg-end">
                 <a href="{{ route('exams.index', ['academic_year_id' => $exam->academic_year_id]) }}" class="btn btn-light">
                     <i class="fa fa-arrow-left me-2"></i>Back
                 </a>
@@ -71,6 +71,11 @@
                         <i class="fa fa-edit me-2"></i>Edit
                     </a>
                 @endif
+                @unless($exam->isDraft())
+                    <a href="{{ route('exams.marks.index', $exam) }}" class="btn btn-success">
+                        <i class="fa fa-pencil me-2"></i>Open registers
+                    </a>
+                @endunless
             </div>
         </div>
     </div>
@@ -128,6 +133,14 @@
                             {{ $weightTotal['count'] }} {{ \Illuminate\Support\Str::plural('exam', $weightTotal['count']) }}
                         </div>
                     @endif
+                    <div class="weight-note">
+                        Grading:
+                        @if($gradingScheme)
+                            {{ $gradingScheme->name }}@if(! $exam->grading_scheme_id) (school default)@endif
+                        @else
+                            <a href="{{ route('grading-schemes.index') }}">No scheme yet</a>
+                        @endif
+                    </div>
                 </div>
                 <div class="col-md-3 col-6">
                     <div class="summary-label">Classes</div>
@@ -290,6 +303,24 @@
         </div>
     </div>
 
+    @unless($exam->isDraft())
+        <div class="card table-card mb-4">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fa fa-pencil me-2"></i>Mark sheets</h5>
+                    <a href="{{ route('exams.marks.index', $exam) }}" class="btn btn-sm btn-light">Open registers</a>
+                </div>
+            </div>
+            <div class="card-body form-body">
+                @if($exam->markSheets->isEmpty())
+                    <span class="text-muted">No teacher has started a register yet.</span>
+                @else
+                    <span>{{ $exam->markSheets->count() }} {{ \Illuminate\Support\Str::plural('register', $exam->markSheets->count()) }} started.</span>
+                @endif
+            </div>
+        </div>
+    @endunless
+
     {{-- Classes & learning areas --}}
     <div class="card table-card mb-4" id="exam-classes">
         <div class="card-header">
@@ -323,7 +354,54 @@
                         @else
                             Classes and learning areas cannot change once an exam is closed or published.
                         @endif
+                        Open a class to see its learning areas.
                     </p>
+
+                    @php
+                        $onExam = array_values(array_filter($classBlocks, fn ($block) => $block['selected']));
+                        $formatMarks = fn ($value) => rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
+                    @endphp
+
+                    @forelse($onExam as $block)
+                        @php
+                            $areas = array_values(array_filter($block['subjects'], fn ($subject) => $subject['selected']));
+                            $chosenStreams = array_values(array_filter($block['streams'], fn ($stream) => $stream['selected']));
+                        @endphp
+                        <details class="class-fold">
+                            <summary>
+                                <span class="class-name">{{ $block['name'] }}</span>
+                                <span class="class-fold-side">
+                                    <span class="class-fold-meta">{{ count($areas) }} {{ \Illuminate\Support\Str::plural('learning area', count($areas)) }}</span>
+                                    <i class="fa fa-chevron-down"></i>
+                                </span>
+                            </summary>
+                            <div class="class-fold-body">
+                                @if(count($block['streams']) > 0)
+                                    <div class="form-hint mb-2">
+                                        Streams:
+                                        {{ count($chosenStreams) > 0 ? collect($chosenStreams)->pluck('name')->implode(', ') : 'all streams' }}
+                                    </div>
+                                @endif
+                                @if(count($areas) === 0)
+                                    <span class="text-muted">No learning areas on this class.</span>
+                                @else
+                                    <div class="area-chips">
+                                        @foreach($areas as $subject)
+                                            @php
+                                                $marks = $subject['max_marks'] !== null ? $subject['max_marks'] : $subject['default_max'];
+                                            @endphp
+                                            <span class="area-chip">
+                                                {{ $subject['name'] }}
+                                                <span class="area-chip-marks">{{ $formatMarks($marks) }}</span>
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        </details>
+                    @empty
+                        <p class="text-muted mb-0">No classes are on this exam.</p>
+                    @endforelse
                 @else
                     <p class="form-hint mb-3">
                         Only learning areas allocated for {{ $exam->academicYear?->name }} can be examined.
@@ -332,7 +410,6 @@
                             Max marks stay frozen once the exam is opened.
                         @endif
                     </p>
-                @endif
 
                 <form method="POST" action="{{ route('exams.configuration.update', $exam) }}" id="examConfigForm">
                     @csrf
@@ -414,27 +491,10 @@
                         @endif
                     </div>
                 @endif
+                @endif
             @endif
         </div>
     </div>
-
-    @if(! $exam->isDraft())
-        <div class="card table-card mb-4">
-            <div class="card-header">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fa fa-pencil me-2"></i>Mark sheets</h5>
-                    <a href="{{ route('exams.marks.index', $exam) }}" class="btn btn-sm btn-light">Open registers</a>
-                </div>
-            </div>
-            <div class="card-body form-body">
-                @if($exam->markSheets->isEmpty())
-                    <span class="text-muted">No teacher has started a register yet.</span>
-                @else
-                    <span>{{ $exam->markSheets->count() }} {{ \Illuminate\Support\Str::plural('register', $exam->markSheets->count()) }} started.</span>
-                @endif
-            </div>
-        </div>
-    @endif
 
     {{-- History --}}
     <details class="exam-history">

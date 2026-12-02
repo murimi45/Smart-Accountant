@@ -1,7 +1,8 @@
 @extends('layouts.app')
 @section('main')
 
-<div class="main-wrapper">
+<div class="main-wrapper users-page">
+    @include('users._tabs')
     {{-- Page Header --}}
     <div class="page-header mb-4">
         <div class="row align-items-center">
@@ -10,6 +11,7 @@
                 <p class="text-muted mb-0">Register teachers and manage Teachers Portal access</p>
             </div>
             <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                <a href="{{ route('subjects.hub') }}" class="btn btn-light me-2">Subjects &amp; classes</a>
                 <a href="{{ route('teachers.create') }}" class="btn btn-success">
                     <i class="fa fa-plus me-2"></i>Add Teacher
                 </a>
@@ -227,7 +229,7 @@
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;

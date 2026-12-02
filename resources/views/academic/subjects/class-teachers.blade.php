@@ -188,7 +188,7 @@ document.getElementById('ct_class_id')?.addEventListener('change', function () {
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -365,8 +365,8 @@ document.getElementById('ct_class_id')?.addEventListener('change', function () {
 }
 
 .btn-primary:hover {
-    background-color: #2a8cbd;
-    border-color: #2a8cbd;
+    background-color: #5fa732;
+    border-color: #5fa732;
 }
 
 .btn-success {

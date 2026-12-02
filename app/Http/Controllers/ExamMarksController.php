@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Exam;
 use App\Models\ExamMarkSheet;
+use App\Services\GradingService;
 use App\Services\MarkSheetService;
 use Illuminate\Http\Request;
 
@@ -110,6 +111,8 @@ class ExamMarksController extends Controller
             $max = $frozen->effectiveMaxMarks();
         }
 
+        $grades = app(GradingService::class)->sheetSummary($sheet);
+
         return [
             'layout' => $layout,
             'exam' => $exam,
@@ -123,6 +126,9 @@ class ExamMarksController extends Controller
             'entered' => $learners->filter(fn ($row) => ($marks->get($row->id)?->isEntered()) ?? false)->count(),
             'total' => $learners->count(),
             'missing' => $learners->reject(fn ($row) => ($marks->get($row->id)?->isEntered()) ?? false)->values(),
+            'showGrades' => $grades['show'],
+            'resultsByStudent' => $grades['byStudent'],
+            'subjectMean' => $grades['mean'],
             'editable' => false,
             'canModerate' => $this->sheets->canModerateSheet($user, $sheet),
             'hasAuthority' => $user->hasExamAuthority(),

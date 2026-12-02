@@ -10,13 +10,13 @@
         @if($showStudentLinks)
         <li>
             <a href="{{ url('/student') }}" class="{{ Request::is('student*') && !Request::is('bulk*') ? 'active' : '' }}">
-                <i class="fa fa-users orange_color"></i>
+                <i class="fa fa-users"></i>
                 <span>Students</span>
             </a>
         </li>
         <li>
             <a href="{{ url('/enrollment') }}" class="{{ Request::is('enrollment*') ? 'active' : '' }}">
-                <i class="fa fa-user-plus orange_color"></i>
+                <i class="fa fa-user-plus"></i>
                 <span>Student Enrollment</span>
             </a>
         </li>
@@ -25,7 +25,7 @@
         @if($showBulk)
         <li>
             <a href="{{ route('bulk.index') }}" class="{{ Request::is('bulk*') ? 'active' : '' }}">
-                <i class="fa fa-file-csv green_color"></i>
+                <i class="fa fa-file-csv"></i>
                 <span>Bulk Import/Export</span>
             </a>
         </li>

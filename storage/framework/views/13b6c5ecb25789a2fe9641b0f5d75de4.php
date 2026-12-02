@@ -1,6 +1,7 @@
 <?php $__env->startSection('main'); ?>
 
-<div class="main-wrapper">
+<div class="main-wrapper users-page">
+    <?php echo $__env->make('users._tabs', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
     
     <div class="page-header mb-4">
         <div class="row align-items-center">
@@ -9,7 +10,7 @@
                 <p class="text-muted mb-0">Manage all system users</p>
             </div>
             <div class="col-md-6 text-md-end mt-3 mt-md-0">
-                <a href="<?php echo e(route('admins.create')); ?>" class="btn btn-primary">
+                <a href="<?php echo e(route('admins.create')); ?>" class="btn btn-success">
                     <i class="fa fa-plus me-2"></i>Add New User
                 </a>
             </div>
@@ -106,7 +107,7 @@
                                 <span class="email-text"><?php echo e($admin->email); ?></span>
                             </td>
                             <td>
-                                <span class="phone-text"><?php echo e($admin->school->phone ?? 'N/A'); ?></span>
+                                <span class="phone-text"><?php echo e($admin->phone ?? 'N/A'); ?></span>
                             </td>
                             <td>
                                 <span class="role-badge"><?php echo e(ucfirst($admin->role)); ?></span>
@@ -137,7 +138,7 @@
                                     <i class="fa fa-inbox fa-3x mb-3"></i>
                                     <p class="mb-2">No admins found</p>
                                     <small class="d-block mb-3">Try adjusting your search filters</small>
-                                    <a href="<?php echo e(route('admins.create')); ?>" class="btn btn-primary">
+                                    <a href="<?php echo e(route('admins.create')); ?>" class="btn btn-success">
                                         <i class="fa fa-plus me-2"></i>Add New Admin
                                     </a>
                                 </div>
@@ -152,27 +153,19 @@
         
         <?php if($admins->hasPages()): ?>
         <div class="card-footer">
-            <div class="d-flex justify-content-between align-items-center flex-wrap">
-                <div class="mb-2 mb-sm-0">
-                    <small class="text-muted">
-                        Showing <?php echo e($admins->firstItem()); ?> to <?php echo e($admins->lastItem()); ?> of <?php echo e($admins->total()); ?> entries
-                    </small>
-                </div>
-                <div>
-                    <?php echo e($admins->links()); ?>
+            <?php echo e($admins->links()); ?>
 
-                </div>
-            </div>
         </div>
         <?php endif; ?>
     </div>
 </div>
 
 <style>
-/* Base Variables */
+/* Base Variables — matched to Term Management page */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
+    --success-dark: #5fa732;
     --danger-color: #ef4444;
     --gray-50: #f9fafb;
     --gray-100: #f3f4f6;
@@ -216,6 +209,12 @@
     padding: 16px 20px;
 }
 
+.table-card .card-header h5 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
 .card-footer {
     background: var(--gray-50);
     border-top: 1px solid var(--gray-200);
@@ -240,7 +239,7 @@
 
 .form-control:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(54, 169, 226, 0.1);
+    box-shadow: 0 0 0 3px rgba(121, 195, 71, 0.15);
 }
 
 /* Buttons */
@@ -258,8 +257,18 @@
 }
 
 .btn-primary:hover {
-    background-color: #2a8cbd;
-    border-color: #2a8cbd;
+    background-color: #5fa732;
+    border-color: #5fa732;
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.btn-success:hover {
+    background-color: var(--success-dark);
+    border-color: var(--success-dark);
 }
 
 .btn-danger {
@@ -325,11 +334,11 @@
     background-color: var(--gray-50);
 }
 
-/* Admin Avatar */
+/* Admin Avatar — squared off to match Term page's term-icon style */
 .admin-avatar {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: 8px;
     background-color: var(--gray-100);
     color: var(--gray-700);
     display: flex;
@@ -352,7 +361,7 @@
     font-size: 13px;
 }
 
-/* Role Badge */
+/* Role Badge — matches Term page's year-badge styling */
 .role-badge {
     background-color: var(--gray-100);
     color: var(--gray-700);

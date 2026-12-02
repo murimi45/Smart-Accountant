@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('main')
-<div class="main-wrapper">
+<div class="main-wrapper app-form">
     {{-- Page Header --}}
     <div class="page-header mb-4">
         <div class="row align-items-center">
@@ -33,54 +33,6 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
-
-    {{-- Summary Cards --}}
-    <div class="row mb-4">
-        <div class="col-lg-3 col-md-6 mb-3 mb-lg-0">
-            <div class="summary-card">
-                <div class="summary-icon icon-green">
-                    <i class="fa fa-money-bill-wave"></i>
-                </div>
-                <div class="summary-content">
-                    <div class="summary-value">KSh {{ number_format($incomes->sum('amount'), 2) }}</div>
-                    <div class="summary-label">Total Income</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6 mb-3 mb-lg-0">
-            <div class="summary-card">
-                <div class="summary-icon icon-green">
-                    <i class="fa fa-calendar-check"></i>
-                </div>
-                <div class="summary-content">
-                    <div class="summary-value">{{ $incomes->count() }}</div>
-                    <div class="summary-label">Total Entries</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6 mb-3 mb-md-0">
-            <div class="summary-card">
-                <div class="summary-icon icon-green">
-                    <i class="fa fa-clock"></i>
-                </div>
-                <div class="summary-content">
-                    <div class="summary-value">KSh {{ number_format($incomes->where('income_date', '>=', now()->startOfMonth())->sum('amount'), 2) }}</div>
-                    <div class="summary-label">This Month</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="summary-card">
-                <div class="summary-icon icon-green">
-                    <i class="fa fa-tags"></i>
-                </div>
-                <div class="summary-content">
-                    <div class="summary-value">{{ $incomes->groupBy('income_category_id')->count() }}</div>
-                    <div class="summary-label">Categories Used</div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     {{-- Filters Card --}}
     <div class="card filter-card mb-4">
@@ -251,7 +203,7 @@
 <style>
 /* Base Variables — matched to Users List / standard system pages */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -414,7 +366,7 @@
 .form-control:focus,
 .form-select:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(54, 169, 226, 0.1);
+    box-shadow: 0 0 0 3px rgba(121, 195, 71, 0.15);
 }
 
 /* Buttons */
@@ -432,8 +384,8 @@
 }
 
 .btn-primary:hover {
-    background-color: #2a8cbd;
-    border-color: #2a8cbd;
+    background-color: #5fa732;
+    border-color: #5fa732;
 }
 
 .btn-success {
@@ -752,4 +704,5 @@
 }
 </style>
 
+@include('layouts.partials.app-form')
 @endsection

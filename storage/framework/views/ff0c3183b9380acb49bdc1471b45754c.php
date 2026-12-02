@@ -2,7 +2,7 @@
     <h5><i class="fa fa-bell me-2"></i> Recent Notifications</h5>
 
     
-    <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $overdue; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+    <?php $__currentLoopData = $overdue; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
         <div class="notification-item">
             <div class="notification-icon warning">
                 <i class="fa fa-exclamation-triangle"></i>
@@ -13,10 +13,10 @@
                 <small><i class="fa fa-clock"></i> <?php echo e($item->created_at->diffForHumans()); ?></small>
             </div>
         </div>
-    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><!--[if ENDBLOCK]><![endif]-->
+    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 
     
-    <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $income; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+    <?php $__currentLoopData = $income; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
         <div class="notification-item">
             <div class="notification-icon success">
                 <i class="fa fa-check-circle"></i>
@@ -27,9 +27,9 @@
                 <small><i class="fa fa-clock"></i> <?php echo e($item->created_at->diffForHumans()); ?></small>
             </div>
         </div>
-    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><!--[if ENDBLOCK]><![endif]-->
+    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 
-    <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $other_income; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+    <?php $__currentLoopData = $other_income; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
     <div class="notification-item">
         <div class="notification-icon success">
             <i class="fa fa-check-circle"></i>
@@ -40,11 +40,11 @@
             <small><i class="fa fa-clock"></i> <?php echo e($item->created_at->diffForHumans()); ?></small>
         </div>
     </div>
-<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><!--[if ENDBLOCK]><![endif]-->
+<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 
 
     
-    <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $expense; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+    <?php $__currentLoopData = $expense; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
         <div class="notification-item">
             <div class="notification-icon info">
                 <i class="fa fa-info-circle"></i>
@@ -55,10 +55,10 @@
                 <small><i class="fa fa-clock"></i> <?php echo e($item->created_at->diffForHumans()); ?></small>
             </div>
         </div>
-    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><!--[if ENDBLOCK]><![endif]-->
+    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 
     
-    <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $summary; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+    <?php $__currentLoopData = $summary; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
         <div class="notification-item">
             <div class="notification-icon warning">
                 <i class="fa fa-bell"></i>
@@ -69,10 +69,10 @@
                 <small><i class="fa fa-clock"></i> <?php echo e($item->created_at->diffForHumans()); ?></small>
             </div>
         </div>
-    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><!--[if ENDBLOCK]><![endif]-->
+    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 
     
-    <!--[if BLOCK]><![endif]--><?php if(
+    <?php if(
         $overdue->isEmpty() &&
         $income->isEmpty() &&
         $expense->isEmpty() &&
@@ -87,7 +87,7 @@
                 <p>You're all caught up — no unread notifications.</p>
             </div>
         </div>
-    <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
+    <?php endif; ?>
 
     <button class="btn btn-sm btn-primary mt-3" wire:click="markAllAsRead">
         Mark All as Read

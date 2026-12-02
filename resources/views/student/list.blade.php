@@ -1,7 +1,8 @@
 @extends('layouts.app')
 @section('main')
 
-<div class="main-wrapper">
+<div class="main-wrapper users-page">
+    @include('users._tabs')
     {{-- Page Header --}}
     <div class="page-header mb-4">
         <div class="row align-items-center">
@@ -10,6 +11,7 @@
                 <p class="text-muted mb-0">Manage and view all student records</p>
             </div>
             <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                <a href="{{ route('enrollment.index') }}" class="btn btn-light me-2">Enrolment &amp; promotion</a>
                 <a href="{{ route('addStudents') }}" class="btn btn-primary">
                     <i class="fa fa-plus me-2"></i>Add New Student
                 </a>
@@ -216,7 +218,7 @@
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --danger-color: #ef4444;
     --gray-50: #f9fafb;
@@ -287,7 +289,7 @@
 .form-control:focus,
 .form-select:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(54, 169, 226, 0.1);
+    box-shadow: 0 0 0 3px rgba(121, 195, 71, 0.15);
 }
 
 /* Buttons */
@@ -305,8 +307,8 @@
 }
 
 .btn-primary:hover {
-    background-color: #2a8cbd;
-    border-color: #2a8cbd;
+    background-color: #5fa732;
+    border-color: #5fa732;
 }
 
 .btn-danger {

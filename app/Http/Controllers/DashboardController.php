@@ -5,10 +5,16 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Term;
 use App\Models\AcademicYear;
+use App\Models\AttendanceMark;
+use App\Models\AttendanceRegister;
+use App\Models\Exam;
+use App\Models\ExamMarkSheet;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\OtherIncome;
 use App\Models\Expense;
+use App\Models\ReportCard;
+use App\Models\StudentEnrollment;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\DB;
 
@@ -60,16 +66,16 @@ class DashboardController extends Controller
                 : Term::with('academicYear')->where('school_id', $schoolId)->where('active', true)->first();
 
             if (! $selectedTerm) {
-                return view('dashboard', array_merge($emptyMetrics, compact(
+                return $this->dashboardView(array_merge($emptyMetrics, compact(
                     'viewType', 'selectedTerm', 'terms', 'academicYears', 'recentPayments'
                 )));
             }
 
             $metrics = $this->termMetrics($selectedTerm->id);
 
-            return view('dashboard', array_merge($metrics, compact(
+            return $this->dashboardView(array_merge($metrics, compact(
                 'viewType', 'selectedTerm', 'terms', 'academicYears', 'recentPayments'
-            )));
+            )), [$selectedTerm->id]);
         }
 
         // ── ANNUAL VIEW ──────────────────────────────────────────────────────
@@ -81,7 +87,7 @@ class DashboardController extends Controller
                           ->first();
 
         if (! $selectedYear) {
-            return view('dashboard', array_merge($emptyMetrics, compact(
+            return $this->dashboardView(array_merge($emptyMetrics, compact(
                 'viewType', 'selectedYear', 'terms', 'academicYears', 'recentPayments'
             )));
         }
@@ -91,16 +97,95 @@ class DashboardController extends Controller
             ->pluck('id');
 
         if ($termIds->isEmpty()) {
-            return view('dashboard', array_merge($emptyMetrics, compact(
+            return $this->dashboardView(array_merge($emptyMetrics, compact(
                 'viewType', 'selectedYear', 'terms', 'academicYears', 'recentPayments'
             )));
         }
 
         $metrics = $this->annualMetrics($termIds, $selectedYear);
 
-        return view('dashboard', array_merge($metrics, compact(
+        return $this->dashboardView(array_merge($metrics, compact(
             'viewType', 'selectedYear', 'terms', 'academicYears', 'recentPayments'
-        )));
+        )), $termIds);
+    }
+
+    private function dashboardView(array $data, $termIds = []): \Illuminate\Contracts\View\View
+    {
+        $schoolHome = ! auth()->user()->isAccountant();
+        $data['schoolHome'] = $schoolHome;
+        $data['school'] = $schoolHome ? $this->schoolSnapshot($termIds) : null;
+
+        return view('dashboard', $data);
+    }
+
+    private function schoolSnapshot($termIds): array
+    {
+        $termIds = collect($termIds)->filter()->values();
+        $empty = [
+            'enrolled' => 0,
+            'enrolmentLine' => 'No learners enrolled for this period.',
+            'attendanceLine' => 'No class has marked the register today.',
+            'resultsLine' => 'No mark registers for this period.',
+        ];
+
+        if ($termIds->isEmpty()) {
+            return $empty;
+        }
+
+        $enrolled = StudentEnrollment::query()
+            ->whereIn('term_id', $termIds)
+            ->whereIn('status', [StudentEnrollment::STATUS_ACTIVE, StudentEnrollment::STATUS_REPEATING])
+            ->distinct()
+            ->count('student_id');
+
+        $registerIds = AttendanceRegister::query()
+            ->whereIn('term_id', $termIds)
+            ->whereDate('register_date', today())
+            ->pluck('id');
+
+        $presentToday = $registerIds->isEmpty() ? 0 : AttendanceMark::query()
+            ->whereIn('attendance_register_id', $registerIds)
+            ->whereIn('status', [AttendanceMark::PRESENT, AttendanceMark::LATE])
+            ->count();
+
+        $absentToday = $registerIds->isEmpty() ? 0 : AttendanceMark::query()
+            ->whereIn('attendance_register_id', $registerIds)
+            ->where('status', AttendanceMark::ABSENT)
+            ->count();
+
+        $registersToday = $registerIds->count();
+        $examIds = Exam::query()->whereIn('term_id', $termIds)->pluck('id');
+        $sheetsTotal = $examIds->isEmpty() ? 0 : ExamMarkSheet::query()->whereIn('exam_id', $examIds)->count();
+        $sheetsIn = $examIds->isEmpty() ? 0 : ExamMarkSheet::query()
+            ->whereIn('exam_id', $examIds)
+            ->whereNotIn('status', [ExamMarkSheet::STATUS_DRAFT, ExamMarkSheet::STATUS_RETURNED])
+            ->count();
+        $examsOpen = Exam::query()->whereIn('term_id', $termIds)->where('status', Exam::STATUS_OPEN)->count();
+        $cardsPublished = ReportCard::query()
+            ->whereIn('term_id', $termIds)
+            ->where('status', ReportCard::STATUS_PUBLISHED)
+            ->count();
+
+        $attendanceLine = $registersToday === 0
+            ? 'No class has marked the register today.'
+            : $registersToday.' '.($registersToday === 1 ? 'register' : 'registers').' today. '.$presentToday.' present, '.$absentToday.' absent.';
+
+        if ($sheetsTotal === 0) {
+            $resultsLine = 'No mark registers for this period.';
+        } else {
+            $resultsLine = $sheetsIn.' of '.$sheetsTotal.' mark registers are in. '.$cardsPublished.' report cards published.';
+        }
+
+        if ($examsOpen > 0) {
+            $resultsLine = $examsOpen.' '.($examsOpen === 1 ? 'exam is' : 'exams are').' open for marks. '.$resultsLine;
+        }
+
+        return [
+            'enrolled' => $enrolled,
+            'enrolmentLine' => number_format($enrolled).' '.($enrolled === 1 ? 'learner' : 'learners').' enrolled.',
+            'attendanceLine' => $attendanceLine,
+            'resultsLine' => $resultsLine,
+        ];
     }
 
     // ── Private: term-scoped metrics ─────────────────────────────────────────

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('main')
-<div class="main-wrapper">
+<div class="main-wrapper app-form">
     {{-- Page Header --}}
     <div class="page-header mb-4">
         <div class="row align-items-center">
@@ -147,7 +147,7 @@
 <style>
 /* Base Variables — shared across all report & form views */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -199,7 +199,7 @@
 
 .filter-card .form-select:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(54, 169, 226, 0.1);
+    box-shadow: 0 0 0 3px rgba(121, 195, 71, 0.15);
 }
 
 /* Summary Cards */
@@ -227,7 +227,7 @@
 }
 
 .icon-budget {
-    background: rgba(54, 169, 226, 0.1);
+    background: rgba(121, 195, 71, 0.15);
     color: var(--primary-color);
 }
 
@@ -364,4 +364,5 @@
     }
 }
 </style>
+@include('layouts.partials.app-form')
 @endsection

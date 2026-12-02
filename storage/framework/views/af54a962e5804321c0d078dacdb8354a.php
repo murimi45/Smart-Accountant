@@ -56,6 +56,12 @@
                     <div class="summary-label">Still missing</div>
                     <div class="summary-value"><?php echo e($missing->count()); ?></div>
                 </div>
+                <?php if($showGrades && $subjectMean !== null): ?>
+                    <div>
+                        <div class="summary-label">Subject mean</div>
+                        <div class="summary-value"><?php echo e(\App\Models\ExamResult::formatNumber($subjectMean)); ?>%</div>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <?php if($sheet?->status === 'returned' && $sheet->return_reason): ?>
@@ -89,6 +95,9 @@
                                 <th>Learner</th>
                                 <th style="width: 160px;">Entry</th>
                                 <th style="width: 140px;">Score</th>
+                                <?php if($showGrades): ?>
+                                    <th style="width: 140px;">Grade</th>
+                                <?php endif; ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -117,10 +126,26 @@
                                                value="<?php echo e($score); ?>"
                                                <?php if(! $editable || $entry !== 'mark'): echo 'disabled'; endif; ?>>
                                     </td>
+                                    <?php if($showGrades): ?>
+                                        <?php $result = $resultsByStudent->get($learner->student_id); ?>
+                                        <td>
+                                            <?php if($result && $result->entry === 'mark'): ?>
+                                                <div class="grade-name"><?php echo e($result->grade_label ?? '—'); ?></div>
+                                                <div class="description-text">
+                                                    <?php echo e(\App\Models\ExamResult::formatNumber($result->percentage)); ?>%
+                                                    <?php if($result->position): ?> · pos <?php echo e($result->position); ?> <?php endif; ?>
+                                                </div>
+                                            <?php elseif($result): ?>
+                                                <span class="description-text"><?php echo e(\App\Models\ExamMark::ENTRIES[$result->entry] ?? $result->entry); ?></span>
+                                            <?php else: ?>
+                                                —
+                                            <?php endif; ?>
+                                        </td>
+                                    <?php endif; ?>
                                 </tr>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                                 <tr>
-                                    <td colspan="3" class="text-center py-4 empty-state">
+                                    <td colspan="<?php echo e($showGrades ? 4 : 3); ?>" class="text-center py-4 empty-state">
                                         No active learners are enrolled in this class for <?php echo e($exam->term?->name); ?>.
                                     </td>
                                 </tr>

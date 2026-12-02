@@ -4,19 +4,7 @@
     <div class="inner_container">
 
         <nav id="sidebar">
-            <div class="sidebar_blog_1">
-                <div class="sidebar_user_info">
-                    <div class="user_profle_side">
-                        <div class="user_img">
-                            <img class="img-responsive" src="{{ asset('images/layout_img/user_img.jpg') }}" alt="User" />
-                        </div>
-                        <div class="user_info">
-                            <h6>{{ auth()->user()->school->school_name }}</h6>
-                            <p><span class="online_animation"></span> Teachers Portal</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @include('layouts.partials.sidebar.brand')
 
             <div class="sidebar_blog_2">
                 <h4>Teaching</h4>
@@ -24,49 +12,44 @@
                     <li>
                         <a href="{{ route('teacher.dashboard') }}"
                            class="{{ request()->routeIs('teacher.dashboard') ? 'active' : '' }}">
-                            <i class="fa fa-tachometer blue_color"></i>
-                            <span>Dashboard</span>
+                            <i class="fa-solid fa-gauge"></i>
+                            <span>Home</span>
                         </a>
                     </li>
-
                     <li>
                         <a href="{{ route('teacher.my-classes') }}"
                            class="{{ request()->routeIs('teacher.my-classes') ? 'active' : '' }}">
-                            <i class="fa fa-chalkboard-teacher purple_color"></i>
-                            <span>My Classes & Subjects</span>
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                            <span>My classes</span>
                         </a>
                     </li>
-
-                    <li>
-                        <a href="{{ route('teacher.exams') }}"
-                           class="{{ request()->routeIs('teacher.exams') ? 'active' : '' }}">
-                            <i class="fa fa-file-text-o orange_color"></i>
-                            <span>Exams</span>
-                        </a>
-                    </li>
-
                     <li>
                         <a href="{{ route('teacher.marks.index') }}"
                            class="{{ request()->routeIs('teacher.marks.*') ? 'active' : '' }}">
-                            <i class="fa fa-pencil blue_color"></i>
+                            <i class="fa-solid fa-pencil"></i>
                             <span>Marks</span>
                         </a>
                     </li>
-
                     <li>
-                        <form id="logout-form" action="{{ route('logout.and.login') }}" method="POST" style="display: inline;">
-                            @csrf
-                            <button type="submit" class="btn btn-link text-start" style="color: #fff; text-decoration: none; padding-left: 20px;">
-                                <i class="fa fa-sign-out red_color"></i>
-                                <span>Logout & Login</span>
-                            </button>
-                        </form>
+                        <a href="{{ route('teacher.attendance.index') }}"
+                           class="{{ request()->routeIs('teacher.attendance.*') ? 'active' : '' }}">
+                            <i class="fa-regular fa-square-check"></i>
+                            <span>Attendance</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('teacher.reports.index') }}"
+                           class="{{ request()->routeIs('teacher.reports.*') ? 'active' : '' }}">
+                            <i class="fa-regular fa-file-lines"></i>
+                            <span>Reports</span>
+                        </a>
                     </li>
                 </ul>
             </div>
         </nav>
 
         <div id="content">
+            @include('layouts.partials.topbar')
             <div class="midde_cont">
                 @yield('main')
             </div>

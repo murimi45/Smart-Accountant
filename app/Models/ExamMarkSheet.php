@@ -27,6 +27,13 @@ class ExamMarkSheet extends Model
         self::STATUS_PUBLISHED => 'Published',
     ];
 
+    /** Registers whose marks are official enough to grade and analyse. */
+    public const GRADED_STATUSES = [
+        self::STATUS_APPROVED,
+        self::STATUS_LOCKED,
+        self::STATUS_PUBLISHED,
+    ];
+
     protected $fillable = [
         'school_id',
         'exam_id',
@@ -109,6 +116,11 @@ class ExamMarkSheet extends Model
     public function isEditable(): bool
     {
         return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_RETURNED], true);
+    }
+
+    public function isGraded(): bool
+    {
+        return in_array($this->status, self::GRADED_STATUSES, true);
     }
 
     public function classStreamLabel(): string

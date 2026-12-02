@@ -100,7 +100,7 @@
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --danger-color: #ef4444;
     --warning-color: #f59e0b;

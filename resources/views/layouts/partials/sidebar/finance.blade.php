@@ -5,7 +5,7 @@
         <ul class="list-unstyled components">
             <li>
                 <a href="#feeMenu" data-toggle="collapse" aria-expanded="{{ Request::is('classfee*') || Request::is('extrafee*') || Request::is('listextrafeestudents*') || Request::is('invoices*') || Request::is('waivers*') ? 'true' : 'false' }}" class="dropdown-toggle">
-                    <i class="fa fa-credit-card-alt red_color"></i>
+                    <i class="fa fa-credit-card-alt"></i>
                     <span>Fees</span>
                 </a>
                 <ul class="collapse list-unstyled {{ Request::is('classfee*') || Request::is('extrafee*') || Request::is('listextrafeestudents*') || Request::is('invoices*') || Request::is('waivers*') ? 'show' : '' }}" id="feeMenu">
@@ -24,7 +24,7 @@
         <ul class="list-unstyled components">
             <li>
                 <a href="#cashbookMenu" data-toggle="collapse" aria-expanded="{{ Request::is('cashbook*') || Request::is('reconciliation*') || Request::is('accounts*') || Request::is('ledger*') ? 'true' : 'false' }}" class="dropdown-toggle">
-                    <i class="fa fa-book blue_color"></i>
+                    <i class="fa fa-book"></i>
                     <span>Cashbook</span>
                 </a>
                 <ul class="collapse list-unstyled {{ Request::is('cashbook*') || Request::is('reconciliation*') || Request::is('accounts*') || Request::is('ledger*') ? 'show' : '' }}" id="cashbookMenu">
@@ -36,7 +36,7 @@
             </li>
             <li>
                 <a href="#incomeMenu" data-toggle="collapse" aria-expanded="{{ Request::is('income_categories*') || Request::is('other_incomes*') ? 'true' : 'false' }}" class="dropdown-toggle">
-                    <i class="fa fa-line-chart green_color"></i>
+                    <i class="fa fa-line-chart"></i>
                     <span>Income</span>
                 </a>
                 <ul class="collapse list-unstyled {{ Request::is('income_categories*') || Request::is('other_incomes*') ? 'show' : '' }}" id="incomeMenu">
@@ -46,7 +46,7 @@
             </li>
             <li>
                 <a href="#expensesMenu" data-toggle="collapse" aria-expanded="{{ Request::is('expense_categories*') || Request::is('expenses*') || Request::is('budgets*') ? 'true' : 'false' }}" class="dropdown-toggle">
-                    <i class="fa fa-shopping-cart purple_color"></i>
+                    <i class="fa fa-shopping-cart"></i>
                     <span>Expenses</span>
                 </a>
                 <ul class="collapse list-unstyled {{ Request::is('expense_categories*') || Request::is('expenses*') || Request::is('budgets*') ? 'show' : '' }}" id="expensesMenu">
@@ -57,7 +57,7 @@
             </li>
             <li>
     <a href="#payrollMenu" data-toggle="collapse" aria-expanded="{{ Request::is('payroll/*') ? 'true' : 'false' }}" class="dropdown-toggle">
-        <i class="fa fa-id-badge green_color"></i>
+        <i class="fa fa-id-badge"></i>
         <span>Payroll</span>
     </a>
     <ul class="collapse list-unstyled {{ Request::is('payroll/*') ? 'show' : '' }}" id="payrollMenu">
@@ -74,7 +74,7 @@
         <ul class="list-unstyled components">
             <li>
                 <a href="#reportsMenu" data-toggle="collapse" aria-expanded="{{ Request::is('reports/*') || Request::is('audit-log*') ? 'true' : 'false' }}" class="dropdown-toggle">
-                    <i class="fa fa-bar-chart blue_color"></i>
+                    <i class="fa fa-bar-chart"></i>
                     <span>Reports</span>
                 </a>
                 <ul class="collapse list-unstyled {{ Request::is('reports/*') || Request::is('audit-log*') ? 'show' : '' }}" id="reportsMenu">
@@ -92,7 +92,7 @@
         <ul class="list-unstyled components">
             <li>
                 <a href="#smsMenu" data-toggle="collapse" aria-expanded="{{ Request::is('sms/*') ? 'true' : 'false' }}" class="dropdown-toggle">
-                    <i class="fa fa-envelope-o orange_color"></i>
+                    <i class="fa fa-envelope-o"></i>
                     <span>SMS</span>
                 </a>
                 <ul class="collapse list-unstyled {{ Request::is('sms/*') ? 'show' : '' }}" id="smsMenu">

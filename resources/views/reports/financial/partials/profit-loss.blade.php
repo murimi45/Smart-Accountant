@@ -102,7 +102,7 @@
 <style>
 /* Base Variables — shared with expense form, balance-sheet & financial-report wrapper */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -143,7 +143,7 @@
 }
 
 .icon-income {
-    background: rgba(54, 169, 226, 0.1);
+    background: rgba(121, 195, 71, 0.15);
     color: var(--primary-color);
 }
 

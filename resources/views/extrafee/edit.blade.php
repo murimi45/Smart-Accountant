@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('main')
 
-<div class="main-wrapper">
+<div class="main-wrapper app-form">
     {{-- Page Header --}}
     <div class="page_title">
         <div class="row align-items-center mb-4">
@@ -39,7 +39,7 @@
     <div class="row">
         <div class="col-12">
             <div class="white_shd full margin_bottom_30" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0;">
-                <div class="full graph_head" style="background: linear-gradient(135deg, #36a9e2 0%, #1e88c7 100%); padding: 25px 30px; border-radius: 12px 12px 0 0;">
+                <div class="full graph_head" style="background: linear-gradient(135deg, #79c347 0%, #5fa732 100%); padding: 25px 30px; border-radius: 12px 12px 0 0;">
                     <div class="heading1 margin_0">
                         <h2 style="font-size: 20px; color: #fff; font-weight: 600; margin: 0; display: flex; align-items: center;">
                             <i class="fa fa-edit me-3" style="font-size: 24px;"></i>
@@ -56,7 +56,7 @@
                         {{-- Basic Information Section --}}
                         <div class="form-section mb-4">
                             <h5 class="section-title mb-4" style="color: #2c3e50; font-weight: 600; font-size: 16px; display: flex; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #e8eaed;">
-                                <i class="fa fa-info-circle me-2" style="color: #36a9e2;"></i>
+                                <i class="fa fa-info-circle me-2" style="color: #79c347;"></i>
                                 Basic Information
                             </h5>
 
@@ -153,7 +153,7 @@
                         {{-- Term Information Section --}}
                         <div class="form-section mb-4">
                             <h5 class="section-title mb-4" style="color: #2c3e50; font-weight: 600; font-size: 16px; display: flex; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #e8eaed;">
-                                <i class="fa fa-calendar me-2" style="color: #36a9e2;"></i>
+                                <i class="fa fa-calendar me-2" style="color: #79c347;"></i>
                                 Academic Period
                             </h5>
 
@@ -185,7 +185,7 @@
                         {{-- Description Section --}}
                         <div class="form-section mb-4">
                             <h5 class="section-title mb-4" style="color: #2c3e50; font-weight: 600; font-size: 16px; display: flex; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #e8eaed;">
-                                <i class="fa fa-file-alt me-2" style="color: #36a9e2;"></i>
+                                <i class="fa fa-file-alt me-2" style="color: #79c347;"></i>
                                 Additional Details
                             </h5>
 
@@ -233,7 +233,7 @@
 /* Form Control Focus Effects */
 .form-control:focus,
 .form-select:focus {
-    border-color: #36a9e2;
+    border-color: #79c347;
     box-shadow: 0 0 0 0.2rem rgba(54, 169, 226, 0.15);
 }
 
@@ -258,16 +258,16 @@
 }
 
 .input-group:focus-within .input-group-text {
-    border-color: #36a9e2;
+    border-color: #79c347;
 }
 
 .input-group:focus-within .form-control {
-    border-color: #36a9e2;
+    border-color: #79c347;
 }
 
 /* Button Styles */
 .btn-primary {
-    background: linear-gradient(135deg, #36a9e2 0%, #1e88c7 100%);
+    background: linear-gradient(135deg, #79c347 0%, #5fa732 100%);
     border: none;
     transition: all 0.3s ease;
 }
@@ -310,7 +310,7 @@
 
 /* Custom Colors for Icons */
 .text-purple {
-    color: #8e68ef !important;
+    color: #79c347 !important;
 }
 
 /* Placeholder Styling */
@@ -390,4 +390,5 @@ textarea.form-control {
 }
 </style>
 
+@include('layouts.partials.app-form')
 @endsection

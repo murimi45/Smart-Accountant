@@ -61,7 +61,7 @@
 <style>
 /* Base Variables — matched to Admin Management page */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -162,8 +162,8 @@
 
 /* Default Badge */
 .default-badge {
-    background-color: rgba(54, 169, 226, 0.1);
-    color: #2a8cbd;
+    background-color: rgba(121, 195, 71, 0.15);
+    color: #5fa732;
     padding: 4px 10px;
     border-radius: 6px;
     font-weight: 500;

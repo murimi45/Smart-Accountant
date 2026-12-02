@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Scopes\SchoolScope;
 
 class Term extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, BelongsToSchool;
 
     protected $fillable = [
         'school_id',
@@ -26,17 +26,6 @@ class Term extends Model
         'end_date' => 'date',
         'term_number' => 'integer',
     ];
-
-    protected static function booted()
-    {
-        static::addGlobalScope(new SchoolScope);
-
-        static::creating(function ($model) {
-        if (auth()->check()) {
-            $model->school_id = auth()->user()->school_id;
-        }
-    });
-    }
 
     // ── Relationships ────────────────────────────────────────────
     public function academicYear()

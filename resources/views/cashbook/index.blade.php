@@ -144,7 +144,7 @@
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -188,7 +188,7 @@
     width: 50px;
     height: 50px;
     border-radius: 10px;
-    background-color: #e0f2fe;
+    background-color: #e8f5e0;
     color: var(--primary-color);
     display: flex;
     align-items: center;
@@ -348,7 +348,7 @@
 }
 
 .balance-row {
-    background: #e0f2fe !important;
+    background: #e8f5e0 !important;
 }
 
 .closing-balance {

@@ -36,7 +36,7 @@
 <style>
 /* Subjects Navigation Pills */
 .subject-nav {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --gray-100: #f3f4f6;
     --gray-200: #e5e7eb;
     --gray-300: #d1d5db;

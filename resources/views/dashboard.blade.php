@@ -2,11 +2,11 @@
 
 @section('main')
 
-<div class="main-wrapper">
+<div class="main-wrapper dashboard-page">
     {{-- Page Header --}}
     <div class="page-header mb-4">
-        <h4 class="mb-1">Welcome back!</h4>
-        <p class="text-muted mb-0">Here's your School Accounts overview</p>
+        <h4 class="mb-1">{{ $schoolHome ? 'School today' : 'Accounts' }}</h4>
+        <p class="mb-0">{{ $schoolHome ? 'Enrolment, attendance, results and the fee position' : 'Fees, cash and what was spent' }}</p>
     </div>
 
     {{-- Filter Card --}}
@@ -15,7 +15,7 @@
             <form method="GET" action="{{ route('dashboard') }}" class="filter-form">
                 <div class="row g-3 align-items-end">
                     <div class="col-md-3">
-                        <label class="form-label"><i class="fa fa-eye me-1"></i>View Type</label>
+                        <label class="form-label">View type</label>
                         <select name="view" class="form-select" onchange="this.form.submit()">
                             <option value="term" {{ $viewType === 'term' ? 'selected' : '' }}>Term View</option>
                             <option value="annual" {{ $viewType === 'annual' ? 'selected' : '' }}>Annual View</option>
@@ -24,7 +24,7 @@
 
                     @if($viewType === 'term')
                     <div class="col-md-3">
-                        <label class="form-label"><i class="fa fa-calendar me-1"></i>Select Term</label>
+                        <label class="form-label">Term</label>
                         <select name="term_id" class="form-select" onchange="this.form.submit()">
                             @foreach($terms as $term)
                                 <option value="{{ $term->id }}" 
@@ -36,7 +36,7 @@
                     </div>
                     @else
                     <div class="col-md-3">
-                        <label class="form-label"><i class="fa fa-calendar-alt me-1"></i>Select Year</label>
+                        <label class="form-label">Year</label>
                         <select name="academic_year_id" class="form-select" onchange="this.form.submit()">
     @foreach($academicYears as $academicYear)
         <option value="{{ $academicYear->id }}" 
@@ -52,84 +52,69 @@
         </div>
     </div>
 
-    {{-- Financial Summary Cards --}}
-    <div class="row mb-4">
-        <div class="col-lg-3 col-md-6 mb-3 mb-lg-0">
-            <div class="summary-card">
-                <div class="summary-icon" style="background-color: #e0f2fe;">
-                    <i class="fa fa-credit-card" style="color: #36a9e2;"></i>
+    @if($schoolHome)
+        <div class="row g-3 mb-4">
+            @foreach([
+                ['Enrolment', number_format($school['enrolled']), $school['enrolmentLine'], 'fa-users', route('enrollment.index')],
+                ['Attendance today', 'Today', $school['attendanceLine'], 'fa-check', route('attendance.index')],
+                ['Results', 'This term', $school['resultsLine'], 'fa-signal', route('exams.index')],
+            ] as [$label, $value, $note, $icon, $href])
+                <div class="col-md-6 col-xl-4">
+                    <a href="{{ $href }}" class="summary-card summary-link">
+                        <div class="summary-icon"><i class="fa {{ $icon }}"></i></div>
+                        <div class="summary-content">
+                            <div class="summary-value">{{ $value }}</div>
+                            <div class="summary-label">{{ $label }}</div>
+                            <div class="summary-note">{{ $note }}</div>
+                        </div>
+                    </a>
                 </div>
-                <div class="summary-content">
-                    <div class="summary-value">KSh {{ number_format($totalFeesBilled, 2) }}</div>
-                    <div class="summary-label">Total Fees Billed</div>
+            @endforeach
+            @foreach([
+                ['Fees billed', $totalFeesBilled, false],
+                ['Fees collected', $totalFeesCollected, false],
+                ['Outstanding', $outstandingBalances, true],
+            ] as [$label, $amount, $alert])
+                <div class="col-md-6 col-xl-4">
+                    <div class="summary-card">
+                        <div class="summary-icon {{ $alert ? 'is-alert' : '' }}"><i class="fa fa-credit-card"></i></div>
+                        <div class="summary-content">
+                            <div class="summary-value">KSh {{ number_format($amount, 2) }}</div>
+                            <div class="summary-label">{{ $label }}</div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        <a href="{{ route('invoices.index') }}" class="btn btn-light mb-4">Fee summary</a>
+    @else
+    <div class="row g-3 mb-4">
+        @foreach([
+            ['Total fees billed', $totalFeesBilled, 'fa-credit-card', false],
+            ['Fees collected', $totalFeesCollected, 'fa-money-bill-wave', false],
+            ['Outstanding balance', $outstandingBalances, 'fa-balance-scale', true],
+            ['Net position', $netPosition, 'fa-chart-line', false],
+            ['Other income', $otherIncome, 'fa-plus', false],
+            ['Total expenses', $totalExpenses, 'fa-minus', true],
+        ] as [$label, $amount, $icon, $alert])
+            <div class="col-md-6 col-xl-4">
+                <div class="summary-card">
+                    <div class="summary-icon {{ $alert ? 'is-alert' : '' }}">
+                        <i class="fa {{ $icon }}"></i>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-value">KSh {{ number_format($amount, 2) }}</div>
+                        <div class="summary-label">{{ $label }}</div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-lg-3 col-md-6 mb-3 mb-lg-0">
-            <div class="summary-card">
-                <div class="summary-icon" style="background-color: #e8f5e0;">
-                    <i class="fa fa-money-bill-wave" style="color: #79c347;"></i>
-                </div>
-                <div class="summary-content">
-                    <div class="summary-value">KSh {{ number_format($totalFeesCollected, 2) }}</div>
-                    <div class="summary-label">Fees Collected</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6 mb-3 mb-md-0">
-            <div class="summary-card">
-                <div class="summary-icon" style="background-color: #fee2e2;">
-                    <i class="fa fa-balance-scale" style="color: #ef4444;"></i>
-                </div>
-                <div class="summary-content">
-                    <div class="summary-value">KSh {{ number_format($outstandingBalances, 2) }}</div>
-                    <div class="summary-label">Outstanding Balance</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="summary-card">
-                <div class="summary-icon" style="background-color: #fef3c7;">
-                    <i class="fa fa-chart-line" style="color: #f59e0b;"></i>
-                </div>
-                <div class="summary-content">
-                    <div class="summary-value">KSh {{ number_format($netPosition, 2) }}</div>
-                    <div class="summary-label">Net Position</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Secondary Stats --}}
-    <div class="row mb-4">
-        <div class="col-md-6 mb-3 mb-md-0">
-            <div class="summary-card-secondary">
-                <div class="summary-icon-secondary" style="background-color: #d1fae5;">
-                    <i class="fa fa-plus-circle" style="color: #10b981;"></i>
-                </div>
-                <div class="summary-content-secondary">
-                    <div class="summary-value-secondary">KSh {{ number_format($otherIncome, 2) }}</div>
-                    <div class="summary-label-secondary">Other Income</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="summary-card-secondary">
-                <div class="summary-icon-secondary" style="background-color: #fee2e2;">
-                    <i class="fa fa-minus-circle" style="color: #ef4444;"></i>
-                </div>
-                <div class="summary-content-secondary">
-                    <div class="summary-value-secondary">KSh {{ number_format($totalExpenses, 2) }}</div>
-                    <div class="summary-label-secondary">Total Expenses</div>
-                </div>
-            </div>
-        </div>
+        @endforeach
     </div>
 
     {{-- Main Content Row --}}
     <div class="row">
         {{-- Recent Payments Table --}}
-        <div class="col-xl-8 mb-4">
+        <div class="col-12 col-xxl-8 mb-4">
             <div class="card table-card">
                 <div class="card-header">
                     <h5 class="mb-0">
@@ -198,26 +183,14 @@
         </div>
 
         {{-- Sidebar --}}
-        <div class="col-xl-4 mb-4">
+        <div class="col-12 col-xxl-4 mb-4">
             {{-- Quick Actions --}}
             <div class="card quick-actions-card mb-4">
                 <div class="card-body">
-                    <h5 class="mb-3">
-                        <i class="fa fa-bolt me-2"></i>Quick Actions
-                    </h5>
+                    <h5 class="mb-3">Quick actions</h5>
                     <div class="d-grid gap-2">
-                        <button class="btn btn-primary btn-quick">
-                            <i class="fa fa-plus-circle me-2"></i>Record New Payment
-                        </button>
-                        <button class="btn btn-success btn-quick">
-                            <i class="fa fa-file-invoice me-2"></i>Generate Invoice
-                        </button>
-                        <button class="btn btn-warning btn-quick">
-                            <i class="fa fa-user-plus me-2"></i>Add Student
-                        </button>
-                        <button class="btn btn-secondary btn-quick">
-                            <i class="fa fa-download me-2"></i>Export Report
-                        </button>
+                        <a href="{{ route('invoices.index') }}" class="btn btn-primary btn-quick">Record payment</a>
+                        <a href="{{ route('reports.financial') }}" class="btn btn-light btn-quick">Financial reports</a>
                     </div>
                 </div>
             </div>
@@ -229,7 +202,7 @@
 
     {{-- Charts Section --}}
     <div class="row">
-        <div class="col-lg-6 mb-4">
+        <div class="col-12 col-xl-6 mb-4">
             <div class="card chart-card">
                 <div class="card-body">
                     <h5 class="mb-4">
@@ -242,7 +215,7 @@
             </div>
         </div>
 
-        <div class="col-lg-6 mb-4">
+        <div class="col-12 col-xl-6 mb-4">
             <div class="card chart-card">
                 <div class="card-body">
                     <h5 class="mb-4">
@@ -270,12 +243,13 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -346,7 +320,7 @@
 .form-control:focus,
 .form-select:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(54, 169, 226, 0.1);
+    box-shadow: 0 0 0 3px rgba(121, 195, 71, 0.15);
 }
 
 /* Summary Cards */
@@ -465,8 +439,8 @@
 }
 
 .btn-primary:hover {
-    background-color: #2a8cbd;
-    border-color: #2a8cbd;
+    background-color: #5fa732;
+    border-color: #5fa732;
 }
 
 .btn-success {
@@ -712,10 +686,165 @@
         padding: 6px 10px;
     }
 }
+
+body:has(.dashboard-page) #content,
+body:has(.dashboard-page) .midde_cont {
+    background: #F8FAF8;
+}
+
+.dashboard-page {
+    --dash-primary: #79c347;
+    --dash-hover: #5fa732;
+    --dash-navy: #1E293B;
+    --dash-text: #1F2937;
+    --dash-muted: #64748B;
+    --dash-border: #E2E8E2;
+}
+
+.dashboard-page .page-header h4 {
+    color: var(--dash-text);
+    letter-spacing: -0.02em;
+}
+
+.dashboard-page .page-header p {
+    color: var(--dash-muted);
+}
+
+.dashboard-page .filter-card,
+.dashboard-page .table-card,
+.dashboard-page .quick-actions-card,
+.dashboard-page .chart-card,
+.dashboard-page .summary-card {
+    background: #FFFFFF;
+    border: 1px solid var(--dash-border);
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.dashboard-page .summary-card,
+.dashboard-page .summary-card:hover {
+    transform: none;
+    box-shadow: none;
+    height: 100%;
+}
+
+.dashboard-page .summary-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #F8FAF8;
+    border: 1px solid var(--dash-border);
+    color: var(--dash-navy);
+    font-size: 16px;
+}
+
+.dashboard-page .summary-icon i {
+    font-size: 16px;
+}
+
+.dashboard-page .summary-icon.is-alert {
+    background: #fee2e2;
+    border-color: transparent;
+    color: #ef4444;
+}
+
+.dashboard-page .summary-value {
+    color: var(--dash-navy);
+    font-size: 18px;
+}
+
+.dashboard-page .summary-label,
+.dashboard-page .form-label {
+    color: var(--dash-muted);
+}
+
+.dashboard-page .form-label {
+    color: var(--dash-navy);
+}
+
+.dashboard-page .table-card .card-header,
+.dashboard-page .quick-actions-card h5,
+.dashboard-page .chart-card h5 {
+    background: #FFFFFF;
+    color: var(--dash-navy);
+    border-color: var(--dash-border);
+}
+
+.dashboard-page .dashboard-table thead,
+.dashboard-page .dashboard-table thead th {
+    background: #F8FAF8;
+    color: var(--dash-navy);
+    border-bottom: 1px solid var(--dash-border);
+}
+
+.dashboard-page .btn-primary {
+    background: var(--dash-primary);
+    border-color: var(--dash-primary);
+    color: #FFFFFF;
+}
+
+.dashboard-page .btn-primary:hover {
+    background: var(--dash-hover);
+    border-color: var(--dash-hover);
+    color: #FFFFFF;
+}
+
+.dashboard-page .btn-light {
+    background: #FFFFFF;
+    border: 1px solid var(--dash-border);
+    color: var(--dash-navy);
+}
+
+.dashboard-page .btn-light:hover {
+    background: #F8FAF8;
+    border-color: #CBD5D0;
+    color: var(--dash-navy);
+}
+
+.dashboard-page a.summary-card {
+    text-decoration: none;
+    color: inherit;
+}
+
+.dashboard-page a.summary-card:hover {
+    border-color: var(--dash-primary);
+}
+
+.dashboard-page .summary-note {
+    margin-top: 4px;
+    color: var(--dash-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.dashboard-page .summary-value {
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .table-responsive {
+    overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+    .dashboard-page .summary-value {
+        font-size: 16px;
+    }
+
+    .dashboard-page .summary-card {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-page .summary-value {
+        font-size: 15px;
+    }
+}
 </style>
 
 {{-- Scripts --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@unless($schoolHome)
 <script>
     // Fees vs Collections
     const feesCtx = document.getElementById('feesPieChart').getContext('2d');
@@ -763,7 +892,7 @@
                         {{ $exp->total }},
                     @endforeach
                 ],
-                backgroundColor: ['#36a9e2','#8e68ef','#fabb3d','#ef4444','#79c347','#f59e0b'],
+                backgroundColor: ['#3f7d16','#5fa732','#79c347','#a3d977','#c5e6a6','#8b97a6'],
                 borderWidth: 2,
                 borderColor: '#fff'
             }]
@@ -794,14 +923,14 @@
             datasets: [{
                 label: 'Net Position',
                 data: [{{ implode(',', $monthlyNet) }}],
-                borderColor: '#36a9e2',
-                backgroundColor: 'rgba(54, 169, 226, 0.1)',
+                borderColor: '#79c347',
+                backgroundColor: 'rgba(121, 195, 71, 0.15)',
                 fill: true,
                 tension: 0.4,
                 borderWidth: 3,
                 pointRadius: 4,
                 pointHoverRadius: 6,
-                pointBackgroundColor: '#36a9e2',
+                pointBackgroundColor: '#79c347',
                 pointBorderColor: '#fff',
                 pointBorderWidth: 2
             }]
@@ -846,4 +975,5 @@
         }
     });
 </script>
+@endunless
 @endsection

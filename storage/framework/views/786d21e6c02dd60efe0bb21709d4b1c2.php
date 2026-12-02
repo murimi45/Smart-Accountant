@@ -76,7 +76,7 @@
                 <i class="fa fa-user-plus me-2"></i>Assign Teacher
             </h5>
         </div>
-        <div class="card-body">
+        <div class="card-body form-body">
             <form method="POST" action="<?php echo e(route('teacher-assignments.store')); ?>" class="row g-3 align-items-end">
                 <?php echo csrf_field(); ?>
                 <input type="hidden" name="academic_year_id" value="<?php echo e($selectedYearId); ?>">
@@ -240,7 +240,7 @@ document.getElementById('ta_class_id')?.addEventListener('change', function () {
 <style>
 /* Base Variables */
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -439,8 +439,8 @@ document.getElementById('ta_class_id')?.addEventListener('change', function () {
 }
 
 .btn-primary:hover {
-    background-color: #2a8cbd;
-    border-color: #2a8cbd;
+    background-color: #5fa732;
+    border-color: #5fa732;
 }
 
 .btn-success {

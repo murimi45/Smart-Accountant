@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('main')
-<div class="main-wrapper">
+<div class="main-wrapper app-form">
     <div class="page-header mb-4">
         <h4 class="mb-1">Finance audit log</h4>
         <p class="text-muted mb-0">Who changed fees, recorded payments, reversed payments, and voided invoices</p>
@@ -95,4 +95,5 @@
         @endif
     </div>
 </div>
+@include('layouts.partials.app-form')
 @endsection

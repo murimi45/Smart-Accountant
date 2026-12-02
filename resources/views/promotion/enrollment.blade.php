@@ -31,10 +31,8 @@
     @if (! $termId)
         <div class="alert alert-info mb-4" role="alert">
             <i class="fa fa-info-circle me-2"></i>
-            Create an academic year and a term in School Setup before enrolling students.
-            <a href="{{ url('/academic-years') }}" class="alert-link">Academic Years</a>
-            ·
-            <a href="{{ url('/term') }}" class="alert-link">Term Levels</a>
+            Create an academic year and a term in Settings before enrolling students.
+            <a href="{{ route('settings.index') }}" class="alert-link">Settings</a>
         </div>
     @endif
 
@@ -607,7 +605,7 @@
 
 <style>
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -668,7 +666,7 @@
 
 .btn { border-radius: var(--border-radius); padding: 8px 16px; font-size: 14px; font-weight: 500; transition: all .2s; }
 .btn-primary { background-color: var(--primary-color); border-color: var(--primary-color); }
-.btn-primary:hover { background-color: #2a8cbd; border-color: #2a8cbd; }
+.btn-primary:hover { background-color: #5fa732; border-color: #5fa732; }
 .btn-outline-success { color: var(--success-dark); border-color: var(--success-color); background: white; }
 .btn-outline-success:hover { background: #e8f5e0; color: var(--success-dark); }
 .btn-action { font-size: 13px; }

@@ -34,6 +34,7 @@ class Exam extends Model
     protected $fillable = [
         'school_id',
         'assessment_type_id',
+        'grading_scheme_id',
         'academic_year_id',
         'term_id',
         'name',
@@ -80,6 +81,11 @@ class Exam extends Model
     public function assessmentType(): BelongsTo
     {
         return $this->belongsTo(AssessmentType::class)->withTrashed();
+    }
+
+    public function gradingScheme(): BelongsTo
+    {
+        return $this->belongsTo(GradingScheme::class)->withTrashed();
     }
 
     public function academicYear(): BelongsTo

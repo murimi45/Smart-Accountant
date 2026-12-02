@@ -9,6 +9,7 @@ use App\Models\Exam;
 use App\Models\ExamMarkSheet;
 use App\Models\Subject;
 use App\Models\TeacherSubjectAssignment;
+use App\Services\GradingService;
 use App\Services\MarkSheetService;
 use Illuminate\Http\Request;
 
@@ -169,6 +170,7 @@ class MarksController extends Controller
         }
 
         $entered = $learners->filter(fn ($row) => ($marks->get($row->id)?->isEntered()) ?? false)->count();
+        $grades = app(GradingService::class)->sheetSummary($sheet);
 
         return [
             'layout' => $layout,
@@ -183,6 +185,9 @@ class MarksController extends Controller
             'entered' => $entered,
             'total' => $learners->count(),
             'missing' => $learners->reject(fn ($row) => ($marks->get($row->id)?->isEntered()) ?? false)->values(),
+            'showGrades' => $grades['show'],
+            'resultsByStudent' => $grades['byStudent'],
+            'subjectMean' => $grades['mean'],
             'editable' => $sheet
                 && $sheet->isEditable()
                 && $exam->acceptsMarks()

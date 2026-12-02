@@ -55,20 +55,25 @@
     
     <div class="page-header mb-4">
         <div class="row align-items-center">
-            <div class="col-md-8">
+            <div class="col-lg-6">
                 <h4 class="mb-1"><?php echo e($exam->name); ?></h4>
                 <p class="text-muted mb-0">
                     <?php echo e($exam->assessmentType?->name); ?> · <?php echo e($exam->term?->name); ?> · <?php echo e($exam->academicYear?->name); ?>
 
                 </p>
             </div>
-            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <div class="col-lg-6 text-lg-end mt-3 mt-lg-0 d-flex flex-wrap gap-2 justify-content-lg-end">
                 <a href="<?php echo e(route('exams.index', ['academic_year_id' => $exam->academic_year_id])); ?>" class="btn btn-light">
                     <i class="fa fa-arrow-left me-2"></i>Back
                 </a>
                 <?php if($exam->canEditDetails()): ?>
                     <a href="<?php echo e(route('exams.edit', $exam)); ?>" class="btn btn-primary">
                         <i class="fa fa-edit me-2"></i>Edit
+                    </a>
+                <?php endif; ?>
+                <?php if (! ($exam->isDraft())): ?>
+                    <a href="<?php echo e(route('exams.marks.index', $exam)); ?>" class="btn btn-success">
+                        <i class="fa fa-pencil me-2"></i>Open registers
                     </a>
                 <?php endif; ?>
             </div>
@@ -131,6 +136,14 @@
 
                         </div>
                     <?php endif; ?>
+                    <div class="weight-note">
+                        Grading:
+                        <?php if($gradingScheme): ?>
+                            <?php echo e($gradingScheme->name); ?><?php if(! $exam->grading_scheme_id): ?> (school default)<?php endif; ?>
+                        <?php else: ?>
+                            <a href="<?php echo e(route('grading-schemes.index')); ?>">No scheme yet</a>
+                        <?php endif; ?>
+                    </div>
                 </div>
                 <div class="col-md-3 col-6">
                     <div class="summary-label">Classes</div>
@@ -294,6 +307,24 @@
         </div>
     </div>
 
+    <?php if (! ($exam->isDraft())): ?>
+        <div class="card table-card mb-4">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fa fa-pencil me-2"></i>Mark sheets</h5>
+                    <a href="<?php echo e(route('exams.marks.index', $exam)); ?>" class="btn btn-sm btn-light">Open registers</a>
+                </div>
+            </div>
+            <div class="card-body form-body">
+                <?php if($exam->markSheets->isEmpty()): ?>
+                    <span class="text-muted">No teacher has started a register yet.</span>
+                <?php else: ?>
+                    <span><?php echo e($exam->markSheets->count()); ?> <?php echo e(\Illuminate\Support\Str::plural('register', $exam->markSheets->count())); ?> started.</span>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
     
     <div class="card table-card mb-4" id="exam-classes">
         <div class="card-header">
@@ -327,7 +358,56 @@
                         <?php else: ?>
                             Classes and learning areas cannot change once an exam is closed or published.
                         <?php endif; ?>
+                        Open a class to see its learning areas.
                     </p>
+
+                    <?php
+                        $onExam = array_values(array_filter($classBlocks, fn ($block) => $block['selected']));
+                        $formatMarks = fn ($value) => rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
+                    ?>
+
+                    <?php $__empty_1 = true; $__currentLoopData = $onExam; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $block): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                        <?php
+                            $areas = array_values(array_filter($block['subjects'], fn ($subject) => $subject['selected']));
+                            $chosenStreams = array_values(array_filter($block['streams'], fn ($stream) => $stream['selected']));
+                        ?>
+                        <details class="class-fold">
+                            <summary>
+                                <span class="class-name"><?php echo e($block['name']); ?></span>
+                                <span class="class-fold-side">
+                                    <span class="class-fold-meta"><?php echo e(count($areas)); ?> <?php echo e(\Illuminate\Support\Str::plural('learning area', count($areas))); ?></span>
+                                    <i class="fa fa-chevron-down"></i>
+                                </span>
+                            </summary>
+                            <div class="class-fold-body">
+                                <?php if(count($block['streams']) > 0): ?>
+                                    <div class="form-hint mb-2">
+                                        Streams:
+                                        <?php echo e(count($chosenStreams) > 0 ? collect($chosenStreams)->pluck('name')->implode(', ') : 'all streams'); ?>
+
+                                    </div>
+                                <?php endif; ?>
+                                <?php if(count($areas) === 0): ?>
+                                    <span class="text-muted">No learning areas on this class.</span>
+                                <?php else: ?>
+                                    <div class="area-chips">
+                                        <?php $__currentLoopData = $areas; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $subject): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                            <?php
+                                                $marks = $subject['max_marks'] !== null ? $subject['max_marks'] : $subject['default_max'];
+                                            ?>
+                                            <span class="area-chip">
+                                                <?php echo e($subject['name']); ?>
+
+                                                <span class="area-chip-marks"><?php echo e($formatMarks($marks)); ?></span>
+                                            </span>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </details>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                        <p class="text-muted mb-0">No classes are on this exam.</p>
+                    <?php endif; ?>
                 <?php else: ?>
                     <p class="form-hint mb-3">
                         Only learning areas allocated for <?php echo e($exam->academicYear?->name); ?> can be examined.
@@ -336,7 +416,6 @@
                             Max marks stay frozen once the exam is opened.
                         <?php endif; ?>
                     </p>
-                <?php endif; ?>
 
                 <form method="POST" action="<?php echo e(route('exams.configuration.update', $exam)); ?>" id="examConfigForm">
                     <?php echo csrf_field(); ?>
@@ -420,27 +499,10 @@
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>
-
-    <?php if(! $exam->isDraft()): ?>
-        <div class="card table-card mb-4">
-            <div class="card-header">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fa fa-pencil me-2"></i>Mark sheets</h5>
-                    <a href="<?php echo e(route('exams.marks.index', $exam)); ?>" class="btn btn-sm btn-light">Open registers</a>
-                </div>
-            </div>
-            <div class="card-body form-body">
-                <?php if($exam->markSheets->isEmpty()): ?>
-                    <span class="text-muted">No teacher has started a register yet.</span>
-                <?php else: ?>
-                    <span><?php echo e($exam->markSheets->count()); ?> <?php echo e(\Illuminate\Support\Str::plural('register', $exam->markSheets->count())); ?> started.</span>
-                <?php endif; ?>
-            </div>
-        </div>
-    <?php endif; ?>
 
     
     <details class="exam-history">

@@ -64,8 +64,6 @@ class FinanceServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');
-
         Gate::policy(Account::class, AccountPolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
         Gate::policy(InvoiceWaiver::class, InvoiceWaiverPolicy::class);
@@ -89,13 +87,8 @@ class FinanceServiceProvider extends ServiceProvider
         Gate::policy(EmployeeDeduction::class, EmployeeDeductionPolicy::class);
         Gate::policy(PayrollRun::class, PayrollRunPolicy::class);
 
-        ClassFee::observe(ClassFeeObserver::class);
         ExtraFee::observe(ExtraFeeObserver::class);
         Invoice::observe(InvoiceObserver::class);
-        StudentExtraFee::observe(ExtraFeeAssignmentObserver::class);
-        Expense::observe(ExpenseObserver::class);
-        OtherIncome::observe(OtherIncomeObserver::class);
-        InvoicePayment::observe(InvoicePaymentObserver::class);
         InvoicePaymentReversal::observe(InvoicePaymentReversalObserver::class);
         CashbookEntry::observe(CashbookEntryObserver::class);
     }

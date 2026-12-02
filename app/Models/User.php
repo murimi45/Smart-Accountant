@@ -81,6 +81,24 @@ class User extends Authenticatable
         return $this->role === 'teacher';
     }
 
+    public function isHrManager(): bool
+    {
+        return $this->role === 'hr_manager';
+    }
+
+    public function isPlatformAdmin(): bool
+    {
+        return $this->role === 'platform' && $this->school_id === null;
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        $current = strtolower((string) $this->role);
+        $allowed = array_map('strtolower', $roles);
+
+        return in_array($current, $allowed, true);
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->role === 'superadmin';

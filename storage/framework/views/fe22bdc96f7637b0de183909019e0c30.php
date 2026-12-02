@@ -30,6 +30,13 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     <?php endif; ?>
+    <?php if(! $termId): ?>
+        <div class="alert alert-info mb-4" role="alert">
+            <i class="fa fa-info-circle me-2"></i>
+            Create an academic year and a term in Settings before enrolling students.
+            <a href="<?php echo e(route('settings.index')); ?>" class="alert-link">Settings</a>
+        </div>
+    <?php endif; ?>
 
     
     <div class="card actions-card mb-3">
@@ -90,7 +97,8 @@
                         <i class="fa fa-arrow-right me-1"></i>Promote to next term
                     </button>
                     <button type="button" class="btn btn-primary btn-action"
-                            data-bs-toggle="modal" data-bs-target="#promoteClassModal">
+                            data-bs-toggle="modal" data-bs-target="#promoteClassModal"
+                            <?php if(!$activeTerm): ?> disabled title="Create an academic year and term first" <?php endif; ?>>
                         <i class="fa fa-graduation-cap me-1"></i>Promote to next year
                     </button>
                 </div>
@@ -188,11 +196,17 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <?php
+                            $canChangeStatus = $activeTerm && (int) $termId === (int) $activeTerm->id;
+                        ?>
                         <?php $__empty_1 = true; $__currentLoopData = $enrollments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $enrollment): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                             <?php
                                 $student    = $enrollment->student;
                                 $class      = $enrollment->schoolClass;
                                 $stream     = $enrollment->stream;
+                                $studentName = $student?->full_name ?? 'Deleted student';
+                                $studentAdmission = $student?->admission ?? 'N/A';
+                                $studentInitial = strtoupper(substr($studentName, 0, 1));
                                 $isWrong    = $enrollment->needsCorrection();
                                 $isRepeat   = $enrollment->status === 'repeating';
                                 $isInactive = $enrollment->status === 'inactive';
@@ -209,15 +223,15 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="avatar <?php echo e($isWrong ? 'avatar-danger' : ($isInactive ? 'avatar-inactive' : '')); ?>">
-                                            <?php echo e(strtoupper(substr($student->full_name, 0, 1))); ?>
+                                            <?php echo e($studentInitial); ?>
 
                                         </div>
                                         <div class="ms-3">
                                             <div class="student-name <?php echo e($isInactive ? 'text-muted' : ''); ?>">
-                                                <?php echo e($student->full_name); ?>
+                                                <?php echo e($studentName); ?>
 
                                             </div>
-                                            <div class="student-id"><?php echo e($student->admission); ?></div>
+                                            <div class="student-id"><?php echo e($studentAdmission); ?></div>
                                         </div>
                                     </div>
                                 </td>
@@ -256,6 +270,20 @@
                                         <span class="badge-status status-wrong">
                                             <i class="fa fa-exclamation-triangle me-1"></i>Needs correction
                                         </span>
+                                    <?php elseif(! $canChangeStatus): ?>
+                                        <?php
+                                            $statusLabel = match ($enrollment->status) {
+                                                'repeating' => 'Repeating',
+                                                'inactive'  => 'Inactive',
+                                                default     => 'Promote',
+                                            };
+                                            $statusClass = match ($enrollment->status) {
+                                                'repeating' => 'status-repeating',
+                                                'inactive'  => 'status-inactive',
+                                                default     => 'status-active',
+                                            };
+                                        ?>
+                                        <span class="badge-status <?php echo e($statusClass); ?>"><?php echo e($statusLabel); ?></span>
                                     <?php else: ?>
                                         <form method="POST"
                                               action="<?php echo e(route('enrollment.update-status', $enrollment->id)); ?>"
@@ -280,8 +308,8 @@
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#correctionModal"
                                                 data-enrollment-id="<?php echo e($enrollment->id); ?>"
-                                                data-student="<?php echo e($student->full_name); ?>"
-                                                data-admission="<?php echo e($student->admission); ?>"
+                                                data-student="<?php echo e($studentName); ?>"
+                                                data-admission="<?php echo e($studentAdmission); ?>"
                                                 data-wrong-class="<?php echo e($class?->name); ?><?php echo e($stream?->name); ?>"
                                                 data-from-class="<?php echo e($enrollment->promotedFrom?->schoolClass?->name ?? '—'); ?>"
                                                 onclick="openCorrection(this)">
@@ -453,7 +481,7 @@
                             <p class="text-danger mb-2" style="font-size:13px;">
                                 No academic year exists after
                                 <strong><?php echo e($currentAcademicYear?->name ?? 'the current year'); ?></strong>.
-                                Create the next year and its first term before promoting.
+                                Create the next year with Term 1, Term 2, and Term 3 before promoting.
                             </p>
                         <?php else: ?>
                             <select name="academic_year" class="form-select" required>
@@ -480,7 +508,7 @@
                     </div>
                     <div class="alert-warning-box mt-2">
                         <i class="fa fa-exclamation-triangle me-2"></i>
-                        Ensure the first term for the target year has been created before proceeding.
+                        Ensure Term 1, Term 2, and Term 3 exist for the target academic year before proceeding.
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -590,7 +618,7 @@
 
 <style>
 :root {
-    --primary-color: #36a9e2;
+    --primary-color: #79c347;
     --success-color: #79c347;
     --success-dark: #5fa732;
     --danger-color: #ef4444;
@@ -651,7 +679,7 @@
 
 .btn { border-radius: var(--border-radius); padding: 8px 16px; font-size: 14px; font-weight: 500; transition: all .2s; }
 .btn-primary { background-color: var(--primary-color); border-color: var(--primary-color); }
-.btn-primary:hover { background-color: #2a8cbd; border-color: #2a8cbd; }
+.btn-primary:hover { background-color: #5fa732; border-color: #5fa732; }
 .btn-outline-success { color: var(--success-dark); border-color: var(--success-color); background: white; }
 .btn-outline-success:hover { background: #e8f5e0; color: var(--success-dark); }
 .btn-action { font-size: 13px; }
@@ -705,6 +733,9 @@
 
 .badge-status { padding: 4px 10px; border-radius: 6px; font-weight: 500; font-size: 12px; display: inline-block; }
 .status-wrong { background: #fee2e2; color: #991b1b; }
+.status-active { background: #dcfce7; color: #166534; }
+.status-repeating { background: #fef3c7; color: #92400e; }
+.status-inactive { background: #f3f4f6; color: #4b5563; }
 
 .confirm-summary {
     background: var(--gray-50); border: 1px solid var(--gray-200);

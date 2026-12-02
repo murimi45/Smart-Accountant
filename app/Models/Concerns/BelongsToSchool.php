@@ -11,9 +11,8 @@ trait BelongsToSchool
 {
     public function initializeBelongsToSchool(): void
     {
-        if (property_exists($this, 'fillable') && is_array($this->fillable)) {
-            $this->fillable = array_values(array_diff($this->fillable, ['school_id']));
-        }
+        // school_id stays fillable. Existing screens pass it when they create a row.
+        // SchoolScope still hides rows that belong to another school.
     }
 
     public function scopeForSchool(Builder $query, ?int $schoolId = null): Builder
